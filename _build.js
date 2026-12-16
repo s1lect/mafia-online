@@ -1,6 +1,6 @@
 // Збирає index.html, en/index.html і сторінки конфіденційності з teksty.js:  node _build.js
 // Коли з'явиться власний домен: змініть адресу B і створіть файл CNAME
-const fs=require('fs'),path=require('path'),D=__dirname;global.window=global;global.HRA=require(D+'/hra.js');global.matchMedia=()=>({matches:true});require(D+'/teksty.js');require(D+'/scena.js');global.document={documentElement:{dataset:{}}};global.localStorage=undefined;const TM=Function('document','localStorage','location','indexedDB','addEventListener','dispatchEvent',fs.readFileSync(D+'/temy.js','utf8')+';return window.TEMA')({documentElement:{dataset:{}}},{getItem(){return null}},{search:''},{open(){throw 0}},()=>{},()=>{});
+const fs=require('fs'),path=require('path'),D=__dirname;global.window=global;global.HRA=require(D+'/hra.js');global.matchMedia=()=>({matches:true});require(D+'/teksty.js');require(D+'/slova.js');require(D+'/scena.js');global.document={documentElement:{dataset:{}}};global.localStorage=undefined;const TM=Function('document','localStorage','location','indexedDB','addEventListener','dispatchEvent',fs.readFileSync(D+'/temy.js','utf8')+';return window.TEMA')({documentElement:{dataset:{}}},{getItem(){return null}},{search:''},{open(){throw 0}},()=>{},()=>{});
 const V=process.argv[2]||Date.now().toString(36),B='https://mafia-game.online/',SITE='https://molodprostir.com.ua/';
 const PROST=fs.readFileSync(D+'/img/povir-u-sebe.svg','utf8');
 const H='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21C5 16 2 12.500 2 8.500A5.500 5.500 0 0 1 12 5.500a5.500 5.500 0 0 1 10 3c0 4-3 7.500-10 12.500z"/></svg>';
@@ -30,7 +30,7 @@ const h=`<!doctype html>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="preload" href="${r}img/rich/cholovik-k.webp" as="image"><link rel="preload" href="${r}img/rich/kartka.webp" as="image"><link rel="preload" href="${r}fonts/prata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}style.css?v=${V}">
-<link rel="stylesheet" href="${r}golovna.css?v=${V}">
+<link rel="stylesheet" href="${r}golovna.css?v=${V}"><link rel="stylesheet" href="${r}kimn.css?v=${V}">
 <script src="${r}temy.js?v=${V}"></script>
 </head>
 <body>
@@ -52,7 +52,7 @@ const h=`<!doctype html>
 <footer class="pid"><div class="wrap">${lg}<span><i class="pra"></i>${T.by}. ${T.by2}</span><nav><a href="${SITE}" target="_blank" rel="noopener">${T.krL}</a><a href="pryvatnist.html">${T.pryv}</a></nav></div></footer>
 </div>
 <div id="app"></div>
-<script src="${r}nalasht.js?v=${V}"></script><script src="${r}peerjs.min.js"></script><script src="${r}hra.js?v=${V}"></script><script src="${r}teksty.js?v=${V}"></script><script src="${r}scena.js?v=${V}"></script><script src="${r}merezha.js?v=${V}"></script><script src="${r}golovna.js?v=${V}"></script><script src="${r}muzyka.js?v=${V}"></script><script src="${r}vyhliad.js?v=${V}"></script><script src="${r}app.js?v=${V}"></script>
+<script src="${r}nalasht.js?v=${V}"></script><script src="${r}peerjs.min.js"></script><script src="${r}hra.js?v=${V}"></script><script src="${r}teksty.js?v=${V}"></script><script src="${r}slova.js?v=${V}"></script><script src="${r}scena.js?v=${V}"></script><script src="${r}zvuk.js?v=${V}"></script><script src="${r}merezha.js?v=${V}"></script><script src="${r}golovna.js?v=${V}"></script><script src="${r}muzyka.js?v=${V}"></script><script src="${r}vyhliad.js?v=${V}"></script><script src="${r}final.js?v=${V}"></script><script src="${r}stilka.js?v=${V}"></script><script src="${r}app.js?v=${V}"></script>
 </body>
 </html>
 `;fs.writeFileSync(D+(en?'/en':'')+'/index.html',h);
@@ -66,7 +66,7 @@ fs.writeFileSync(D+(en?'/en':'')+'/pryvatnist.html',`<!doctype html>
 fs.writeFileSync(D+'/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${B}sitemap.xml\n`);
 fs.writeFileSync(D+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['','en/'].map(x=>`<url><loc>${B}${x}</loc></url>`).join('\n')}\n</urlset>\n`);
 // ---------- Вкладка адміна: пробна гра з ботами. Секретів тут немає, сторінка лише схована від пошуку ----------
-{const T=TXT.uk,RO=['','civ','maf','don','cop','doc','cat'];
+{const T=TXT.uk,RO=['','civ','maf','don','adv','cop','doc','cat','zhur','man'];
 fs.mkdirSync(D+'/admin',{recursive:true});fs.writeFileSync(D+'/admin/index.html',`<!doctype html>
 <html lang="uk" data-tema="klasyka" data-b="../">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Адмін. Мафія онлайн</title><meta name="robots" content="noindex"><meta name="theme-color" content="#070606"><link rel="icon" href="../img/znak-48.png" sizes="48x48"><link rel="stylesheet" href="../style.css?v=${V}"><link rel="stylesheet" href="admin.css?v=${V}"><script src="../temy.js?v=${V}"></script></head>
@@ -77,6 +77,6 @@ fs.mkdirSync(D+'/admin',{recursive:true});fs.writeFileSync(D+'/admin/index.html'
 <label class="sr"><span>Режим стримера</span><input type="checkbox" class="sw" name="strim" value="1"></label>
 <button class="btn" type="submit">Почати гру</button></form>
 <h2>Подивитися окремий екран</h2><p class="vst">Гра одразу перейде до потрібного моменту з вибраними вище налаштуваннями. Далі можна грати звідти.</p>
-<ul class="ek">${[['lobby','moment/klub'],['karta','karta/spyna'],['son','moment/zasynaie'],['kishka','karta/cat-n'],['mafiia','moment/mafiia'],['don','moment/don'],['komisar','moment/komisar'],['likar','moment/likar'],['blok','rich/kit2'],['zhyvi','moment/zhyvi'],['vtrata','moment/vtrata'],['slovo','rich/mikrofon'],['rozmova','moment/stil'],['holos','moment/holos'],['vyrok','moment/vyhnannia'],['misto','moment/misto'],['mafiia2','moment/mafiia2']].map(x=>`<li><button type="button" data-e="${x[0]}"><img src="../img/${x[1]}.webp" alt="" loading="lazy"><span>${T.ekr[x[0]]}</span></button></li>`).join('')}</ul></main>
+<ul class="ek">${[['lobby','moment/klub'],['karta','karta/spyna'],['son','moment/zasynaie'],['kishka','karta/cat-n'],['mafiia','moment/mafiia'],['don','moment/don'],['komisar','moment/komisar'],['likar','moment/likar'],['advokat','karta/adv-n'],['maniiak','karta/man-n'],['zhurnalist','karta/zhur-n'],['blok','rich/kit2'],['zhyvi','moment/zhyvi'],['vtrata','moment/vtrata'],['slovo','rich/mikrofon'],['rozmova','moment/stil'],['holos','moment/holos'],['vyrok','moment/vyhnannia'],['misto','moment/misto'],['mafiia2','moment/mafiia2']].map(x=>`<li><button type="button" data-e="${x[0]}"><img src="../img/${x[1]}.webp" alt="" loading="lazy"><span>${T.ekr[x[0]]}</span></button></li>`).join('')}</ul></main>
 <script src="admin.js?v=${V}"></script></body></html>
 `)}

@@ -94,7 +94,7 @@
 
   // ---------- Відео кожного з кожним ----------
   function Mesh(peer, media, h) {
-    var me = this, calls = {}, treba = {}, chek = {}, n = 1, ya = false; me.level = {};
+    var me = this, calls = {}, treba = {}, chek = {}, n = 1, ya = false, inshyi = false, tilky = null; me.level = {};
     function vykl(k) { var c = calls[k]; delete calls[k]; if (c) { c.mrtvyi = 1; if (c.zn) try { c.zn.disconnect(); } catch (e) {} try { c.close(); } catch (e) {} h.stream(k, null); } }
     function pryv(k, c) {
       var st = calls[k]; if (st && st !== c) vykl(k); calls[k] = c; c.t0 = Date.now();
@@ -103,7 +103,9 @@
       // доріжку могли змінити, поки встановлювався зв'язок
       setTimeout(function () { if (calls[k] === c) { zam("video", media.v, k); zam("audio", media.a, k); yakist(); } }, 1500);
     }
-    function zam(kind, t, k) { Object.keys(calls).forEach(function (x) { if (k && x !== k) return; var pc = calls[x].peerConnection; if (!pc) return; pc.getSenders().forEach(function (s) { if (s.track && s.track.kind === kind && s.track !== t) s.replaceTrack(t).catch(function () {}); }); }); }
+    function zam(kind, t, k) { Object.keys(calls).forEach(function (x) { if (k && x !== k) return; var c = calls[x], pc = c.peerConnection; if (!pc) return; var s = c["s" + kind] = c["s" + kind] || pc.getSenders().filter(function (s) { return s.track && s.track.kind === kind; })[0]; if (!s) return; var z = kind === "video" && tilky && !tilky[x] ? null : t; if (s.track !== z) s.replaceTrack(z).catch(function () {}); }); }
+    // Уночі камеру бачать лише ті, кому можна (L: адреси; null: усі)
+    me.komu = function (L) { var b = JSON.stringify(tilky); tilky = L ? {} : null; if (L) L.forEach(function (x) { tilky[x] = 1; }); if (b !== JSON.stringify(tilky)) { zam("video", media.v); setTimeout(yakist, 300); } };
     media.onchange = function (kind, t) { zam(kind, t); setTimeout(yakist, 300); };
     peer.on("call", function (c) { if (treba[c.peer]) { c.answer(media.stream); pryv(c.peer, c); } else { chek[c.peer] = c; setTimeout(function () { if (chek[c.peer] === c) { delete chek[c.peer]; c.close(); } }, 8000); } });
     // Список тих, хто має бути на зв'язку. Дзвонить той, у кого менша адреса
@@ -124,17 +126,22 @@
     // Чим менше людей, тим чіткіше відео. Хто зараз говорить, іде в найкращій якості
     function yakist() {
       var H = n <= 2 ? 1080 : n <= 4 ? 720 : n <= 7 ? 540 : n <= 10 ? 360 : 270, B = n <= 2 ? 3e6 : n <= 4 ? 15e5 : n <= 7 ? 6e5 : n <= 10 ? 32e4 : 2e5;
+      if (inshyi && !ya && n > 4) { H = Math.min(H, 270); B = Math.min(B, 22e4); } /* говорить хтось інший: моє віконце зараз маленьке */
       if (ya) { H = Math.max(H, n <= 7 ? 1080 : 720); B = Math.max(B, n <= 7 ? 18e5 : 9e5); }
       var mob = matchMedia("(pointer: coarse)").matches; if (mob && n > 4) { H = Math.min(H, 480); B = Math.min(B, 5e5); }
       var st = media.v.getSettings ? media.v.getSettings() : {}, th = Math.min(st.height || 720, st.width || 1280);
       Object.keys(calls).forEach(function (k) { var pc = calls[k].peerConnection; if (!pc) return; pc.getSenders().forEach(function (s) { if (!s.track || s.track.kind !== "video" || !s.getParameters) return; var p = s.getParameters(); if (!p.encodings || !p.encodings.length) return; p.encodings[0].maxBitrate = B; p.encodings[0].scaleResolutionDownBy = Math.max(1, th / H); p.degradationPreference = "balanced"; s.setParameters(p).catch(function () {}); }); });
     }
-    me.speak = function (v) { if (ya !== v) { ya = v; yakist(); } };
+    me.speak = function (v, i) { if (ya !== v || inshyi !== !!i) { ya = v; inshyi = !!i; yakist(); } };
     var buf = new Uint8Array(128);
     me.levels = function () { var o = {}; Object.keys(calls).forEach(function (k) { var a = calls[k].an; if (!a) return; a.getByteTimeDomainData(buf); for (var m = 0, i = 0; i < 128; i++) m = Math.max(m, Math.abs(buf[i] - 128)); o[k] = m; }); return o; };
     me.status = function (k) { var c = calls[k]; return c && c.peerConnection ? c.peerConnection.iceConnectionState : "none"; };
     me.calls = calls; var iv = setInterval(zvonyty, 2500);
     me.close = function () { clearInterval(iv); Object.keys(calls).forEach(vykl); };
   }
-  window.ZV = { Hub: Hub, Klient: Klient, Media: Media, Mesh: Mesh, opts: opts, kod: kod, id: id, trymaty: trymaty, ABC: ABC };
+  // Чи хтось уже веде цю кімнату
+  function zhyvyi(peer, code) { return new Promise(function (r) { var c = null, t = setTimeout(function () { kin(false); }, 5000); function kin(x) { clearTimeout(t); if (c) try { c.close(); } catch (e) {} r(x); } try { c = peer.connect(PRE + code, { reliable: true, serialization: "json" }); c.on("open", function () { c.send({ t: "ping" }); }); c.on("data", function () { kin(true); }); } catch (e) { kin(false); } }); }
+  // Яким шляхом піде відео: host/srflx напряму, relay через посередника
+  function perevirka() { return new Promise(function (r) { var o = {}, pc; try { pc = new RTCPeerConnection(opts().config); } catch (e) { return r(3); } var kin = function () { try { pc.close(); } catch (e) {} r(o.srflx ? 1 : o.relay ? 2 : LOK ? 1 : 3); }, t = setTimeout(kin, 7000); pc.onicecandidate = function (e) { if (!e.candidate) { clearTimeout(t); kin(); return; } o[e.candidate.type || (/ typ (\w+)/.exec(e.candidate.candidate) || [])[1]] = 1; if (o.srflx) { clearTimeout(t); kin(); pc.onicecandidate = null; } }; pc.createDataChannel("x"); pc.createOffer().then(function (d) { return pc.setLocalDescription(d); }).catch(function () { clearTimeout(t); r(3); }); }); }
+  window.ZV = { zhyvyi: zhyvyi, perevirka: perevirka, Hub: Hub, Klient: Klient, Media: Media, Mesh: Mesh, opts: opts, kod: kod, id: id, trymaty: trymaty, ABC: ABC };
 })();

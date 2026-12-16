@@ -42,15 +42,15 @@
   function golovna() {
     if (q.get("efir") || q.get("hliad")) { home.hidden = true; skrypt("efir", function () { window.EFIR(root, lang); }); return; }
     if (q.get("bot")) { home.hidden = true; document.title = T.probT; var sb = document.createElement("script"); sb.src = BAZA + "boty.js?v=" + (document.documentElement.dataset.v || ""); sb.onload = probna; document.body.appendChild(sb); return; }
-    hScena = GOLOVNA(home, T, Zv); if (!q.get("r")) MUZ.hrai("vals", 1); muzKn();
+    hScena = KLUB(home, T, { nova: function () { pered(ZV.kod(), true); }, vhid: function (c) { pered(c, false); } }); lichy(); if (!q.get("r")) MUZ.hrai("vals", 1); muzKn(); if (q.get("nova")) { pered(ZV.kod(), true); return; }
     VYHLIAD(home.querySelector(".vygl .vyh"), T);
-    home.querySelectorAll("[data-new]").forEach(function (b) { b.addEventListener("click", function () { pered(ZV.kod(), true); }); });
-    var fm = home.querySelector(".h-join"); fm.addEventListener("submit", function (e) { e.preventDefault(); var v = fm.kod.value.trim(), m = v.match(/[?&]r=([A-Za-z0-9]+)/), c = chyst(m ? m[1] : v); if (c.length !== 6) { home.querySelector(".h-err").textContent = T.badCode; fm.kod.focus(); return; } pered(c, false); });
     var r = chyst(q.get("r")); if (r.length === 6) {
       // стіл цієї кімнати збережено тут: отже, ведучий повернувся. Якщо він уже відкритий у сусідній вкладці, ця вкладка заходить як гравець
-      var moia = !!staryi(r), L = navigator.locks; if (moia && L && L.query) L.query().then(function (x) { pered(r, !x.held.some(function (h) { return h.name === "mafia-" + r; })); }, function () { pered(r, true); }); else pered(r, moia);
+      var moia = !!staryi(r), L = navigator.locks, tut = null; try { tut = sessionStorage.getItem("mafia-tut"); } catch (e) {} if (!moia && !demo && tut !== r) { KLUB.lyst(r, T, function () { pered(r, false); }); return; } if (moia && L && L.query) L.query().then(function (x) { pered(r, !x.held.some(function (h) { return h.name === "mafia-" + r; })); }, function () { pered(r, true); }); else pered(r, moia);
     }
   }
+  // Лічильник відвідувань без стеження: лише адреса сторінки, без cookie (вмикається в nalasht.js)
+  function lichy() { if (!CFG.lichylnyk || LOKAL) return; new Image().src = "https://" + CFG.lichylnyk + ".goatcounter.com/count?p=" + encodeURIComponent(location.pathname) + "&r=" + encodeURIComponent(document.referrer ? new URL(document.referrer).origin : "") + "&rnd=" + Math.random().toString(36).slice(2); } var LOKAL = /^(localhost|127\.)/.test(location.hostname);
   function chyst(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); }
 
   // ---------- Перед грою: ім'я, камера, мікрофон ----------
@@ -270,7 +270,8 @@
   function plytky() {
     var znak0 = !G.plb; G.plb = 1; var v = G.v, sit = $(".sit"); if (!v || !sit) return; var L = [], nichV = /^(night|sleep|n-)/.test(v.phase), my = v.isHost ? v.host.id : v.me && v.me.id, act = v.act, jem = {};
     if (v.host && !v.players.some(function (p) { return p.vede; })) L.push({ id: v.host.id, name: v.host.name, n: "★", peer: v.host.peer, cam: v.host.cam, mic: v.host.mic, on: v.host.on, alive: true, talk: true, host: 1 });
-    L = L.concat(v.players);
+    // доки голоси не відкрито, не видаємо, кого вигнали
+    var taino = tajemno(v); L = L.concat(v.players.map(function (p) { return taino && v.ev.out === p.id ? Object.assign({}, p, { alive: true, role: v.isHost || v.ghost ? p.role : null }) : p; }));
     L.forEach(function (p) {
       jem[p.id] = 1; var t = G.tiles[p.id], ya = p.id === my || p.peer === G.peer.id;
       if (!t) { t = G.tiles[p.id] = el("div", "pl", '<div class="av"><img alt=""><small></small></div><video playsinline autoplay></video><div class="ai"></div><div class="rmk"></div><div class="nm"><i></i><span></span><em hidden></em></div>'); t.dataset.id = p.id; t.vid = $("video", t); t.vid.muted = true; t.onclick = function () { klats(p.id); }; t.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); klats(p.id); } }; sit.appendChild(t); if (!MIASTO.tykho()) t.animate([{ opacity: 0, filter: "brightness(4)" }, { opacity: 1, filter: "brightness(1)", offset: .3 }, { opacity: .35, filter: "brightness(.5)", offset: .45 }, { opacity: 1, filter: "brightness(1)" }], { duration: 750, easing: "ease-out" }); t.style.setProperty("--fon", FON[(parseInt(p.id.slice(1, 5), 16) || 0) % 6]); }
@@ -306,6 +307,7 @@
     Object.keys(G.tiles).forEach(function (k) { if (!jem[k]) { if (G.tiles[k].vid) G.tiles[k].vid.srcObject = null; G.tiles[k].remove(); delete G.tiles[k]; } });
     G.por = L.map(function (p) { return p.id; }); for (i = 0; i < pust; i++) G.por.push("e" + i); rozklad(); linii();
   }
+  function tajemno(v) { return v.phase === "verdict" && v.ev && v.ev.v && v.set.taiem && G.vidkr !== v.step && !MIASTO.tykho(); }
   // Лінії: хто в кого цілиться вночі й хто за кого голосує вдень
   function linii() {
     var v = G.v, sit = $(".sit"), s = $(".lin2"); if (!sit) return; var M = {}, add = function (o, so) { Object.keys(o || {}).forEach(function (k) { if (o[k] !== "0" && o[k] !== "1") M[k] = [o[k], so]; }); }; if (v.phase === "vote" && v.set.taiem && v.isHost && G.stream) return s && s.remove(); add(v.aim); add(v.soft, 1);
@@ -394,14 +396,14 @@
   }
   function oholos(h, p, k, ms, kd) { setTimeout(function () { var s = $(".stil"); if (!s) return; if (kd) spalakh(kd, 4000); var o = $(".zvs"); if (o) o.remove(); var z = el("div", "zvs", "<div" + (kd ? ' class="kn3"' : "") + "><h2>" + h + "</h2>" + (p ? "<p>" + p + "</p>" : "") + "</div>"); z.firstChild.style.setProperty("--k", k); z.setAttribute("role", "status"); s.appendChild(z); setTimeout(function () { z.remove(); }, 4000); }, ms || 0); }
   function podii(v, st, znovu) {
-    var dl = $(".dl"), fin = $(".fin"); if (dl && v.phase !== "deal") dl.remove(); if ($(".prom") && v.phase !== "over") $(".prom").remove(); if (fin && v.phase !== "over") { fin.remove(); $(".sit").style.bottom = ""; rozklad(); } if (v.phase === "deal" && v.me && !znovu) karta(false); if (v.phase === "over") finish(v, znovu); if (znovu || st.phase === v.phase && v.phase !== "vote" && v.phase !== "talk") return;
+    var dl = $(".dl"), fin = $(".fin"); if (dl && v.phase !== "deal") dl.remove(); if ($(".prom") && v.phase !== "over") $(".prom").remove(); if (fin && v.phase !== "over") { fin.remove(); $(".sit").style.bottom = ""; rozklad(); } if (v.phase === "deal" && v.me && !znovu) karta(false); if (v.phase === "over") finish(v, znovu); if (znovu || st.phase === v.phase && v.phase !== "vote" && v.phase !== "talk") { if (tajemno(v)) { G.vidkr = v.step; plytky(); } return; }
     var r = function (id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return p && p.role && !p.alive && v.set.reveal ? f(T.wasRole, { r: T.roli[p.role][0] }) : ""; };
     var pk = !v.isHost && !G.stream && v.act && { kill: "mafiia", don: "don", cop: "komisar", doc: "likar", adv: "oblychchia", man: "vtrata", zhur: "kompaniia" }[v.act.t]; if (pk && G.v.me && !znovu) ZVUK.hrai("kroky", { v: .5 }); if (pk) spalakh(pk, 2300);
     if (v.phase === "deal") { kadry(); G.foto = {}; ST.chatStart(); ZVUK.zavant(["zheton", "serce", "dzvin", "shtamp", "kroky", "dveri"]); } if (v.phase === "sleep") ZVUK.hrai("zachyn", { v: .5 });
     if (v.act && v.act.t === "blok") setTimeout(lapky, 700);
     if (v.phase === "dawn" && v.ev) { if (v.ev.killed) { oholos(esc(v.ev.killed2 ? f(T.killed2, { n: imia(v.ev.killed), m: imia(v.ev.killed2) }) : f(T.killed, { n: imia(v.ev.killed) })), v.ev.killed2 ? "" : r(v.ev.killed), "var(--pink)", 3700, "vtrata"); setTimeout(function () { ZVUK.hrai("dzvin", { v: .8 }); Zv.play("kill"); udar(v.ev.killed); if (v.ev.killed2) udar(v.ev.killed2); FINAL.znimok(G, v.ev.killed, "o"); if (v.ev.killed2) FINAL.znimok(G, v.ev.killed2, "o"); }, 3700); } else oholos(T.quiet, T.quietT, "var(--mint)", 3700, "zhyvi"); }
     var vk = /^(vote|verdict)$/.test(v.phase) && v.ev && v.ev.v && v.set.taiem;
-    if (vk) { $(".kim").classList.add("vidk"); ST.rozkryttia(v.ev, function () { $(".kim").classList.remove("vidk"); if (G.v && G.v.step === v.step) pidsumok(); }); } else if (v.phase === "vote" || v.phase === "verdict") pidsumok();
+    if (vk) { $(".kim").classList.add("vidk"); ST.rozkryttia(v.ev, function () { $(".kim").classList.remove("vidk"); if (G.v && G.v.step === v.step) { G.vidkr = v.step; plytky(); pidsumok(); } }); } else if (v.phase === "vote" || v.phase === "verdict") pidsumok();
     function pidsumok() {
     if (v.phase === "vote") { oholos(v.revote ? T.revote : T.vote, v.revote ? v.revote.map(imia).map(esc).join(", ") : "", "var(--sun)", 0, "holos"); Zv.play("vote"); }
     if (v.phase === "verdict" && v.ev) { if (v.ev.out) { oholos(T.outV + " " + esc(imia(v.ev.out)), r(v.ev.out), "var(--coral)", 0, "vyhnannia"); Zv.play("kill"); ZVUK.hrai("shtamp", { v: .9 }); udar(v.ev.out); FINAL.znimok(G, v.ev.out, "o"); } else oholos(v.ev.novo ? T.novo : T.noneV, v.ev.novo ? T.novoT : T.noneVT, "var(--mint)", 0, "holos"); } }

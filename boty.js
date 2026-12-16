@@ -2,7 +2,7 @@
 window.BOTY = function (A) {
   "use strict";
   var q = A.q, T = A.T, G = A.G, en = A.lang === "en", vedu = q.get("bot") !== "gravets", n = Math.max(4, Math.min(12, +q.get("n") || 7)), shv = q.get("sh") === "2" ? .4 : 1, rol = q.get("rol") || "", pauza = false, s = null, my = "pffff0000", vh = "hb", plan = {}, krok = -1, t0 = 0, gov = {}, me = {};
-  if (!vedu) n = Math.min(n, 11); if (!/^(civ|maf|don|cop|doc|cat|adv|man|zhur)$/.test(rol)) rol = ""; var nav = q.get("nav") === "1" ? {} : null; if (nav) { vedu = false; rol = "maf"; n = 5; shv = .55; }
+  if (!vedu) n = Math.min(n, 11); if (!/^(civ|maf|don|cop|doc|cat|adv|man|zhur)$/.test(rol)) rol = ""; var nav = q.get("nav") === "1" ? {} : null; if (nav) { vedu = false; rol = "maf"; n = 5; shv = .7; }
   // обличчя: [файл, ім'я українською, ім'я англійською]
   var LY = HRA.peremishaty([[1, "Марта", "Martha"], [2, "Оля", "Olivia"], [3, "Степан", "Steven"], [4, "Соломія", "Sally"], [5, "Тарас", "Terry"], [6, "Ганна", "Hannah"], [7, "Левко", "Leo"], [8, "Мія", "Mia"], [9, "Данило", "Daniel"], [10, "Іра", "Iris"], [11, "Роксолана", "Roxy"], [12, "Богдан", "Ben"]]), B = [];
   function vyp(L) { return L[HRA.rnd(L.length)]; } function g(id) { return HRA.g(s, id); }
@@ -38,7 +38,7 @@ window.BOTY = function (A) {
   function navch() { var f = s.phase, x = f === "n-mafia" ? "act" : f, o = A.root.querySelector(".nvc"), ost = (f === "sleep" && s.night > 1) || f === "over"; if (ost && !nav.kin) x = "kin"; if (o && nav[x] !== 1) o.remove(); if (!T.nav[x] || nav[x] || nav.kin) return; nav[x] = 1; o = A.el("aside", "nvc", "<p>" + T.nav[x] + "</p>" + (x === "kin" ? '<div class="rw"><a class="btn sm" href="' + A.baza + (en ? "en/" : "") + '?nova=1">' + T.navK + '</a><button class="btn tem sm" type="button">' + T.navD + "</button></div>" : "")); o.setAttribute("role", "status"); A.root.appendChild(o); var b = o.querySelector("button"); if (b) { pauza = true; b.onclick = function () { pauza = false; o.remove(); }; } }
   var got = 0;
   function tik() {
-    if (!s || pauza) { gov = {}; return; } if (s.step !== krok) { krok = s.step; t0 = Date.now(); plan = {}; got = 0; if (!vedu) { tytry(); A.pryim({ t: "hl", k: TXT.holos(s), z: /^(vote|verdict)$/.test(s.phase) && s.ev && s.ev.v && s.set.taiem ? Math.min(6300, Object.keys(s.ev.v).length * 720 + 900) : 0 }); } if (nav) navch(); }
+    if (!s || pauza) { gov = {}; return; } if (s.step !== krok) { krok = s.step; t0 = Date.now(); plan = {}; got = 0; if (!vedu) { var z0 = /^(vote|verdict)$/.test(s.phase) && s.ev && s.ev.v && s.set.taiem ? Math.min(6300, Object.keys(s.ev.v).length * 720 + 900) : 0, k0 = s.step; setTimeout(function () { if (s.step === k0) tytry(); }, z0); A.pryim({ t: "hl", k: TXT.holos(s), z: /^(vote|verdict)$/.test(s.phase) && s.ev && s.ev.v && s.set.taiem ? Math.min(6300, Object.keys(s.ev.v).length * 720 + 900) : 0 }); } if (nav) navch(); }
     var T0 = Date.now() - t0, z = khid(false); gov = {};
     var gl = s.phase === "talk" ? (s.speaker ? [s.speaker] : [HRA.zhyvi(s)[Math.floor(Date.now() / 2600) % HRA.zhyvi(s).length].id]) : s.phase === "last" ? [s.dead] : s.phase === "lobby" || s.phase === "over" ? [s.players[Math.floor(Date.now() / 2200) % s.players.length].id] : []; gl.forEach(function (i) { var p = g(i); if (p && bot(p)) gov[p.peer] = 14 + Math.random() * 44; });
     if (!vedu && s.phase !== "over") {
@@ -75,8 +75,9 @@ window.BOTY = function (A) {
   me.rivni = function () { return gov; };
   me.hub = function (H) { s = G.s; s.players.forEach(function (p) { p.on = p.cam = p.mic = true; }); return { send: function () {}, kick: function (i) {}, close: function () {} }; };
   me.start = function () {
-    var z = HRA.nova("BOTY22"); z.set.ghosts = true; if (shv < 1) { z.set.tTalk = 30; z.set.tNight = 20; z.set.tVote = 20; }
+    var z = HRA.nova("BOTY22"); z.set.ghosts = true; if (nav) { z.set.meet = false; z.set.talk = "free"; z.set.last = false; } if (shv < 1) { z.set.tTalk = 30; z.set.tNight = 20; z.set.tVote = 20; }
     var k = vedu ? n : n; for (var i = 0; i < k; i++) { var L = LY[i], b = { peer: "bot-" + i }; B.push(b); kamera(b, "img/lytse/" + L[0] + ".webp"); z.players.push({ id: "p" + ("000" + (i * 4099 + 17).toString(16)).slice(-4) + "00" + i, pid: "b" + i, name: L[en ? 2 : 1], alive: true, peer: b.peer, on: true, cam: true, mic: true }); }
+    var ja = { peer: "ya0" }; B.push(ja); kamera(ja, "img/lytse/" + LY[11][0] + ".webp"); G.md.v = G.streams.ya0.getVideoTracks()[0];
     if (vedu) A.stil(z); else { s = z; s.players.splice(Math.min(1, k), 0, { id: my, pid: G.pid, name: G.im, alive: true, peer: "ya", on: true, cam: true, mic: true }); if (s.players.length > HRA.MAX) s.players.pop(); s.players.forEach(function (p, i) { p.n = i + 1; }); var hb = { peer: "bot-h" }; B.push(hb); kamera(hb, "img/rich/misiats2.webp"); s.host = { id: vh, name: T.probV, peer: "bot-h", cam: true, mic: true, on: true }; if (rol && rol !== "civ" && !HRA.nabir(s.players.length)[rol]) { var r = HRA.nabir(s.players.length); r[rol] = 1; if (rol === "don") r.maf = 0; if (!HRA.perevirRoli(s.players.length, r)) s.set.roles = r; }
       G.kl = { close: function () {}, send: function (m) { var p = g(my); if (m.t === "st") { p.cam = m.cam; p.mic = m.mic; } else if (m.t === "pick" && m.step === s.step) { if (!HRA.dia(s, my, String(m.id), !!m.hard)) return; } else if (m.t === "seen") p.seen = true; else if (m.t === "re" || m.t === "chat") { A.pryim(m.t === "re" ? { t: "re", id: my, e: m.e } : { t: "chat", n: p.name, x: m.x }); return; } else return; onovyty(); } }; A.ekran(); onovyty(); }
     pult(); setInterval(tik, 250); setInterval(maliui, 80); var ek = q.get("ek"); if (ek) setTimeout(function () { ekran(ek); }, 1900);

@@ -4,6 +4,8 @@ window.MAFIA = {
   donat: "",
   donatEn: "",          // окреме посилання для англійської версії; якщо порожньо, береться donat
   poshta: "povirusebe.space@gmail.com",
+  // Лічильник відвідувань без cookie: безкоштовний обліковий запис на goatcounter.com. Впишіть лише назву, напр. "mafia-game"
+  lichylnyk: "",
   // Малюнки з ChatGPT: коли файли лежать у img/, поставте true
   kartynky: false,      // role-civ.webp, role-maf.webp, role-don.webp, role-cop.webp, role-doc.webp, card-back.webp
   // Власний TURN-сервер для тих, у кого мережа не пускає відео (необов'язково)

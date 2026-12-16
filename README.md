@@ -10,6 +10,7 @@
 | --- | --- |
 | `nalasht.js` | посилання на донат, пошта, малюнки ролей, власний TURN-сервер |
 | `teksty.js` | усі написи й слова ведучого |
+| `muzyka.js` | яка мелодія коли грає |
 | `temy.js`, `style.css` | готові вигляди: місто, кольори, шрифти |
 | `hra.js` | правила гри |
 
@@ -19,4 +20,6 @@
 
 Сайт відкривається на https://mafia-game.online/. Домен записано у файлі `CNAME` і в адресі `B` на початку `_build.js`.
 
-Шрифти: Yeseva One, Dela Gothic One, Alumni Sans, Tektur, Rubik, Onest (ліцензія SIL OFL). З'єднання: PeerJS (MIT).
+Музика: `muz/`, написана для цієї гри. Інструменти: FluidR3 GM (MIT).
+
+Шрифти: Prata, Old Standard TT, Playfair Display, Yeseva One, Dela Gothic One, Alumni Sans, Tektur, Rubik, Onest (ліцензія SIL OFL). З'єднання: PeerJS (MIT).

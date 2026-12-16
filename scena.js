@@ -54,7 +54,7 @@
       var n = me.n, F = P.foto && TEMA.foto; if (F) { // своє фото замість міста: вночі темнішає
         var kl0 = [W, H, F.im.src, F.fx, F.fy, F.dim, n, sx.toFixed(3), sy0.toFixed(3)].join(); if (me.kl0 === kl0) return; me.kl0 = kl0; // нічого не змінилося: не перемальовуємо
         var iw = F.im.naturalWidth, ih = F.im.naturalHeight, kf = Math.max(W / iw, H / ih) * 1.03; g.drawImage(F.im, (W - iw * kf) * F.fx - sx * 9 * u, (H - ih * kf) * F.fy - sy0 * 6 * u, iw * kf, ih * kf); g.fillStyle = "rgba(4,5,14," + Math.min(.9, F.dim + (me.mis ? .42 : .22) * kl(n, .5, 1)) + ")"; g.fillRect(0, 0, W, H); if (me.mis && n > .55) misiats(Math.min(W, H), n); return; }
-      if (!me.tema) { obraz(t, n); return; }
+      if (!me.tema) { if (P.pol) polotno(t, n); else obraz(t, n); return; }
       var gr = g.createLinearGradient(0, 0, 0, H * .85); [0, .6, 1].forEach(function (x, i) { gr.addColorStop(x, tri(P.sky[i][0], P.sky[i][1], P.sky[i][2], n)); }); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       var zk = kl(n, .45, 1); if (zk) Z.forEach(function (z) { g.globalAlpha = zk * (.45 + .55 * Math.abs(Math.sin(t * .7 + z[3]))); g.fillStyle = "#fff"; kolo(z[0] * W - sx * 8 * u * z[2], z[1] * H, z[2] * u * 1.2); }); g.globalAlpha = 1;
       var M = Math.min(W, H), sxx = W * me.x - sx * 14 * u, sy = H * (me.y + (1.25 - me.y) * gl(kl(n, 0, .95))); if (sy < H * 1.2) { var sr = M * .16, hs = g.createRadialGradient(sxx, sy, sr * .6, sxx, sy, sr * 3.4); hs.addColorStop(0, rg(P.sun, .5)); hs.addColorStop(1, rg(P.sun, 0)); g.fillStyle = hs; g.fillRect(sxx - sr * 4, sy - sr * 4, sr * 8, sr * 8); g.fillStyle = P.sun; kolo(sxx, sy, sr); }
@@ -78,6 +78,23 @@
     };
     function klady(o, a, fx, zb, ps, dy) { // картинка на весь екран із легким зсувом за мишкою
       var w = o.naturalWidth || o.width, h = o.naturalHeight || o.height, k = Math.max(W / w, H / h) * zb; g.globalAlpha = a; g.drawImage(o, (W - w * k) * fx - sx * ps * u, (H - h * k) * (dy == null ? .5 : dy) - sy0 * ps * .4 * u, w * k, h * k); g.globalAlpha = 1;
+    }
+    // ---------- Тла без міста: лампа, сукно, папір ----------
+    var znak = null, fak = {};
+    function mis(n) { // намальований місяць у капелюсі сходить уночі
+      if (!me.mis || n <= .55) return; if (!znak) { znak = new Image(); znak.src = BAZA + "img/rich/misiats.webp"; } if (!znak.naturalWidth) return; var mk = gl(kl(n, .55, 1)), r = Math.min(W, H) * .3, x = W * me.x - sx * 14 * u, y = H * (.75 - (.75 - me.y) * mk); g.globalAlpha = mk; var h = g.createRadialGradient(x, y, r * .3, x, y, r * 1.7); h.addColorStop(0, rg(P.hlo, .26)); h.addColorStop(1, rg(P.hlo, 0)); g.fillStyle = h; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); if (P.k !== "kazyno" && g.filter !== undefined) g.filter = "grayscale(1) sepia(.25)"; g.drawImage(znak, x - r * .55, y - r * .62, r * 1.1, r * 1.1 * znak.naturalHeight / znak.naturalWidth); if (g.filter !== undefined) g.filter = "none"; g.globalAlpha = 1;
+    }
+    function dym(t, a) { for (var i = 0; i < 6; i++) { var q = (t * .018 + i / 6) % 1, x = W * (.5 + Math.sin(i * 2.4 + t * .05) * .36) - sx * 18 * u, y = H * (1.05 - q * .95), r = H * (.16 + q * .3), o = g.createRadialGradient(x, y, 0, x, y, r); o.addColorStop(0, rg(P.lamp, a * Math.sin(q * Math.PI))); o.addColorStop(1, rg(P.lamp, 0)); g.fillStyle = o; g.save(); g.translate(x, y); g.scale(1.9, .62); g.translate(-x, -y); g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); } }
+    function polotno(t, n) {
+      var nich = kl(n, .5, 1), K = P.sky, gr = g.createLinearGradient(0, 0, 0, H); K.forEach(function (c, i) { gr.addColorStop(i / 2, tri(c[0], c[1], c[2], n)); }); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      if (P.pol === "papir") {
+        if (!fak.p) { fak.p = new Image(); fak.p.onload = function () { dispatchEvent(new Event("tema")); }; fak.p.src = BAZA + "img/faktura/papir.webp"; } if (fak.p.naturalWidth) { g.globalAlpha = .5 * (1 - nich * .8); g.globalCompositeOperation = "multiply"; var s = 600 * u; for (var x = 0; x < W; x += s) for (var y = 0; y < H; y += s) g.drawImage(fak.p, x, y, s, s); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; }
+        g.globalAlpha = .13 + nich * .05; g.fillStyle = nich > .5 ? "#EFE8D6" : "#1E1B18"; var kol = Math.max(3, Math.round(W / (300 * u))), kw = W / kol; for (var c = 0; c < kol; c++) { g.fillRect(c * kw, H * .1, 1.2 * u, H * .86); for (var l = 0; l < 60; l++) { var yy = H * .12 + l * 15 * u; if (yy > H * .95) break; if ((l + c * 5) % 17 < 2) continue; g.fillRect(c * kw + 14 * u - sx * 3 * u, yy, kw * ((l * 7 + c * 3) % 11 === 0 ? .45 : .9) - 14 * u, 3 * u); } } g.globalAlpha = 1; mis(n); return;
+      }
+      // світло однієї лампи згори; уночі вона ледь жевріє
+      var si = (1 - nich * .72) * (.97 + .03 * Math.sin(t * 2.3) * Math.sin(t * 5.1)), lx = W * (me.lx == null ? .5 : me.lx) - sx * 26 * u, r = Math.max(W, H) * .62, o = g.createRadialGradient(lx, H * (P.pol === "sukno" ? .38 : -.06), 0, lx, H * (P.pol === "sukno" ? .42 : .1), r); o.addColorStop(0, rg(P.lamp, (P.pol === "sukno" ? .3 : .24) * si)); o.addColorStop(.45, rg(P.lamp, .08 * si)); o.addColorStop(1, rg(P.lamp, 0)); g.fillStyle = o; g.fillRect(0, 0, W, H);
+      if (P.pol === "sukno") { g.strokeStyle = rg(P.w[0], .3); g.lineWidth = 2 * u; [0, 12].forEach(function (d) { g.beginPath(); g.ellipse(W / 2 - sx * 8 * u, H * 1.02, W * .62 - d * u, H * .6 - d * u, 0, Math.PI, 0); g.stroke(); }); var M = ["M", "♠", "♥", "♣", "♦"]; g.font = Math.round(H * .075) + "px Georgia, serif"; g.textAlign = "center"; for (var m = 1; m < 5; m++) { g.fillStyle = m % 2 ? rg(P.w[0], .16) : rg(P.vogn, .26); var an = Math.PI * (m / 5); g.save(); g.translate(W / 2 - Math.cos(an) * W * .54, H * 1.02 - Math.sin(an) * H * .5); g.rotate(an - Math.PI / 2); g.fillText(M[m], 0, 0); g.restore(); } }
+      else dym(t, .075 * si); mis(n);
     }
     function obraz(t, n) {
       var k = P.k, vuz = W / H < .85, fx = vuz ? .93 : .5, zb = 1.045 + me.zsuv * .05, nich = kl(n, .5, 1), ran = 1 - kl(n, 0, .5), v = ob(k + "-v"), b = v || ob(k + "-mini"), N = nich ? (vuz ? ob(k + "-t") : 0) || ob(k + "-n") : null, r = ran ? ob(k + "-r") : null, p = me.shar ? ob(k + "-p") : null;

@@ -6,7 +6,7 @@
   var ROL = { mafiia: "maf", don: "don", komisar: "cop", likar: "doc", kishka: "cat", blok: "cop" };
   function hrai(ek) {
     var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; }); try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {}
-    if (ek) { d.ek = ek; if (ek === "karta" || ek === "blok") d.bot = "gravets"; if (ROL[ek] && d.bot === "gravets") d.rol = ROL[ek]; } if (d.bot === "veduchyi" || !d.rol) delete d.rol; d.z = "admin"; if (d.vyhliad) { try { localStorage.setItem("mafia-tema", d.vyhliad); } catch (e) {} } location.href = "../?" + new URLSearchParams(d);
+    if (ek) { d.ek = ek; if (ek === "karta" || ek === "blok") d.bot = "gravets"; if (ROL[ek] && d.bot === "gravets") d.rol = ROL[ek]; } if (d.bot === "veduchyi" || !d.rol) delete d.rol; d.z = "admin"; if (d.vyhliad) { try { localStorage.setItem("mafia-tema2", d.vyhliad); } catch (e) {} } location.href = "../?" + new URLSearchParams(d);
   }
   f.addEventListener("submit", function (e) { e.preventDefault(); hrai(); }); document.querySelector(".ek").addEventListener("click", function (e) { var b = e.target.closest("[data-e]"); if (b) hrai(b.dataset.e); });
   function rol() { f.rol.disabled = f.bot.value !== "gravets"; } f.addEventListener("change", rol); rol();

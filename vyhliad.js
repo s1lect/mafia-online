@@ -16,7 +16,7 @@ window.VYHLIAD = function (n, T, o) {
     var b = e.target.closest("button"); if (!b || !n.contains(b)) return; var k = b.dataset.k;
     if (k === "foto" && !TEMA.foto || "nove" in b.dataset) { fi.click(); return; }
     if (k) { if (k === TEMA.t) return; var r = b.getBoundingClientRect(); er.textContent = ""; if (o.kimnata) TEMA.vstan(k); else TEMA.kolom(k, r.left + r.width / 2, r.top + r.height / 2); if (o.zmina) o.zmina(k); }
-    if ("pryb" in b.dataset) { TEMA.pryb(); if (o.zmina) o.zmina("stare"); } if ("shab" in b.dataset) TEMA.shablon(T.vSh);
+    if ("pryb" in b.dataset) { TEMA.pryb(); if (o.zmina) o.zmina("klasyka"); } if ("shab" in b.dataset) TEMA.shablon(T.vSh);
   });
   fi.addEventListener("change", function () { if (fi.files[0]) nove(fi.files[0]); fi.value = ""; });
   $("[data-dim]").addEventListener("input", function () { TEMA.foto.dim = this.value / 100; TEMA.zber(); dispatchEvent(new Event("tema")); });

@@ -2,7 +2,11 @@
 (function () {
   "use strict";
   // sky: верх, середина, низ; у кожному [день, вечір, ніч]. C: три ряди будинків
+  // pol: місто не потрібне, тло малює scena.js (лампа, зелене сукно, газетний папір)
   var T = {
+    klasyka: { uk: "Класика", en: "Classic", pol: "lampa", dah: "", opad: "", sky: [["#1A1714", "#0D0B0A", "#050404"], ["#1A1714", "#0D0B0A", "#050404"], ["#0B0908", "#070606", "#030303"]], C: [["#222222", "#222222", "#111111"], ["#1A1A1A", "#1A1A1A", "#0C0C0C"], ["#111111", "#111111", "#060606"]], w: ["#EFE4CF", "#EFE4CF", "#B3202B"], off: "#555555", hlo: "#EFE4CF", sil: "#020202", lamp: "#F3DDB0", kap: ["#2A2725", "#B3202B"], vogn: "#B3202B", mis: "#FFE9B8", pl: "#D9A860", sun: "#FFE08A", khm: ["#777777", "#555555", "#222222"], avto: ["#888888", "#888888", "#888888"] },
+    kazyno: { uk: "Казино", en: "Casino", pol: "sukno", dah: "", opad: "", sky: [["#1C7A57", "#14573F", "#072218"], ["#14573F", "#0D4230", "#051A12"], ["#0D4230", "#082A1F", "#030F0B"]], C: [["#222222", "#222222", "#111111"], ["#1A1A1A", "#1A1A1A", "#0C0C0C"], ["#111111", "#111111", "#060606"]], w: ["#F2D27A", "#FFF3CF", "#D9303E"], off: "#3E7E66", hlo: "#F2D27A", sil: "#020D09", lamp: "#FFE9A8", kap: ["#8E1B2B", "#F2D27A"], vogn: "#D9303E", mis: "#FFE9B8", pl: "#D9A860", sun: "#FFE08A", khm: ["#777777", "#555555", "#222222"], avto: ["#888888", "#888888", "#888888"] },
+    gazeta: { uk: "Газета", en: "Newspaper", pol: "papir", dah: "", opad: "", sky: [["#EFE8D6", "#E2D9C3", "#2A2622"], ["#E8DFCA", "#D9CFB6", "#221F1B"], ["#DDD3BB", "#CBBFA3", "#171512"]], C: [["#222222", "#222222", "#111111"], ["#1A1A1A", "#1A1A1A", "#0C0C0C"], ["#111111", "#111111", "#060606"]], w: ["#1E1B18", "#1E1B18", "#A51E22"], off: "#8B8271", hlo: "#EFE8D6", sil: "#14110E", lamp: "#FFF6DC", kap: ["#1E1B18", "#A51E22"], vogn: "#A51E22", mis: "#FFE9B8", pl: "#D9A860", sun: "#FFE08A", khm: ["#777777", "#555555", "#222222"], avto: ["#888888", "#888888", "#888888"] },
     stare: { uk: "Старе місто", en: "Old town", dah: "deko", opad: "promeni", sky: [["#8E3428", "#5A1030", "#120309"], ["#BF5A35", "#B32D32", "#3D0A1E"], ["#F2BB74", "#F5A13D", "#7A1830"]], C: [["#AC5238", "#8E2338", "#3A0B1D"], ["#82362F", "#5C1229", "#260613"], ["#541A28", "#33081A", "#130308"]], w: ["#FFC65A", "#FFE3A3", "#F0764F"], off: "#D98A72", mis: "#FFE9B8", pl: "#D9A860", hlo: "#F5B83D", sun: "#FFE08A", khm: ["#FFF3D6", "#E8743B", "#4A0F24"], sil: "#0E0306", avto: ["#F5B83D", "#7FC7B2", "#F0524F"], lamp: "#FFC65A", kap: ["#8E1B36", "#F5B83D"], vogn: "#F0524F" },
     nuar: { uk: "Нуар", en: "Noir", dah: "plask", opad: "doshch", sky: [["#5F636A", "#4A4C52", "#08080A"], ["#7F838B", "#7C7F86", "#1D1F23"], ["#C3C6CB", "#B4B7BC", "#3C3F46"]], C: [["#74777E", "#5B5E65", "#24262B"], ["#53565D", "#36383E", "#141518"], ["#3D3F45", "#1B1C20", "#060607"]], w: ["#F4F4F0", "#F4F4F0", "#F23A3F"], off: "#777B83", mis: "#FFFFFF", pl: "#BFC2C7", hlo: "#FFFFFF", sun: "#FFFFFF", khm: ["#FFFFFF", "#A3A6AC", "#33363C"], sil: "#020203", avto: ["#D8DADD", "#F23A3F", "#8B8E95"], lamp: "#FFFFFF", kap: ["#4A4D54", "#F23A3F"], vogn: "#F23A3F" },
     neon: { uk: "Неон", en: "Neon", dah: "neon", opad: "doshch", sky: [["#3B4BD8", "#1B1060", "#03040C"], ["#8A6BFF", "#7A1FA0", "#0C1038"], ["#FFB0E0", "#FF4FA3", "#3A1272"]], C: [["#6A63E0", "#4A1F8F", "#1A1458"], ["#3C3AA8", "#2A1268", "#0E0D36"], ["#22227A", "#140A40", "#05061A"]], w: ["#5CF2FF", "#FF4FA3", "#FFE94A"], off: "#5C5CC8", mis: "#E9FBFF", pl: "#9FD6EE", hlo: "#5CF2FF", sun: "#FFB45C", khm: ["#FFFFFF", "#C04BD0", "#2B1A72"], sil: "#020310", avto: ["#FF4FA3", "#5CF2FF", "#FFE94A"], lamp: "#5CF2FF", kap: ["#6B2BD9", "#FF4FA3"], vogn: "#FF4FA3" },
@@ -12,7 +16,7 @@
   T.foto = Object.assign({}, T.vechir, { uk: "Своє фото", en: "Your photo", foto: true, mis: "#FFF9E8", pl: "#CFC9B8", hlo: "#FFFFFF" });
   Object.keys(T).forEach(function (k) { T[k].k = k; });
   window.BAZA = new URL(document.documentElement.dataset.b || "./", String(location.href || "http://x/").split(/[?#]/)[0]).href; // корінь сайту
-  var KL = ["stare", "nuar", "neon", "zyma", "vechir"], R = document.documentElement, me = { T: T, KL: KL, t: "stare", foto: null, rozmir: 1, svoia: false };
+  var KL = ["klasyka", "kazyno", "gazeta", "stare", "nuar", "neon", "zyma", "vechir"], R = document.documentElement, me = { T: T, KL: KL, t: "klasyka", foto: null, rozmir: 1, svoia: false };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   me.P = function () { return T[me.t]; };
 
@@ -39,16 +43,16 @@
     });
   };
   me.zber = function () { var f = me.foto; clearTimeout(me.zb); me.zb = setTimeout(function () { zapys(f && { b: f.b, fx: f.fx, fy: f.fy, dim: f.dim, h: f.h }); }, 300); };
-  me.pryb = function () { me.foto = null; zapys(null); me.vstan("stare"); };
+  me.pryb = function () { me.foto = null; zapys(null); me.vstan("klasyka"); };
   me.mirka = function (v) { me.rozmir = v; me.tsil = 1; ls("mafia-rozmir", v); spov(); };
   function spov() { dispatchEvent(new Event("tema")); }
 
   // ---------- Перемикання ----------
   // tymch: вигляд обрав ведучий, у себе його не запам'ятовуємо
   me.vstan = function (k, tymch) {
-    if (!T[k] || k === "foto" && !me.foto) k = "stare"; me.t = k; R.dataset.tema = k; R.removeAttribute("style");
+    if (!T[k] || k === "foto" && !me.foto) k = "klasyka"; me.t = k; R.dataset.tema = k; R.removeAttribute("style");
     if (k === "foto") { var F = farby(me.foto.h); Object.keys(F).forEach(function (n) { R.style.setProperty(n, F[n]); }); T.foto.kap = [F["--knh"], F["--sun"]]; }
-    if (!tymch) { me.svoia = true; ls("mafia-tema", k); } var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = getComputedStyle(R).getPropertyValue("--deep").trim() || "#000"; spov();
+    if (!tymch) { me.svoia = true; ls("mafia-tema2", k); } var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = getComputedStyle(R).getPropertyValue("--deep").trim() || "#000"; spov();
   };
   // Новий вигляд розходиться колом від місця дотику
   me.kolom = function (k, x, y) {
@@ -56,7 +60,7 @@
     var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); R.classList.add("kolo");
     var v = document.startViewTransition(function () { me.vstan(k); }); v.ready.then(function () { R.animate({ clipPath: ["circle(0 at " + x + "px " + y + "px)", "circle(" + r + "px at " + x + "px " + y + "px)"] }, { duration: 850, easing: "cubic-bezier(.5,0,.2,1)", pseudoElement: "::view-transition-new(root)" }); }).catch(function () {}); v.finished.then(function () { R.classList.remove("kolo"); }, function () { R.classList.remove("kolo"); });
   };
-  var z = ls("mafia-tema"), q = new URLSearchParams(location.search).get("vyhliad"); if (q && T[q]) z = q; me.svoia = !!ls("mafia-tema"); var rz = +ls("mafia-rozmir"); if (rz >= .5 && rz <= 1) { me.rozmir = rz; me.tsil = 1; }
+  var z = ls("mafia-tema2"), q = new URLSearchParams(location.search).get("vyhliad"); if (q && T[q]) z = q; me.svoia = !!ls("mafia-tema2"); var rz = +ls("mafia-rozmir"); if (rz >= .5 && rz <= 1) { me.rozmir = rz; me.tsil = 1; }
   if (z && z !== "foto" && T[z]) { me.t = z; } R.dataset.tema = me.t;
   me.hotovo = chyt().then(function (o) { if (!o || !o.b) return; return kartynka(o.b).then(function (i) { me.foto = { im: i, b: o.b, fx: o.fx, fy: o.fy, dim: o.dim, h: o.h }; if (z === "foto") me.vstan("foto"); else spov(); }); }).catch(function () {});
 

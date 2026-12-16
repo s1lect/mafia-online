@@ -12,15 +12,15 @@
     var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { c.getRandomValues(a); } while (a[0] >= lim); return a[0] % n;
   }
   function peremishaty(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function nova(code) { return { v: 1, code: code, phase: "lobby", step: 0, night: 0, day: 0, players: [], host: null, set: JSON.parse(JSON.stringify(TYPOVI)), picks: {}, soft: {}, res: null, timer: null, speaker: null, said: [], revote: null, ev: null, winner: null, lastHeal: null, selfHeal: false, locked: false, log: [], games: 0 }; }
+  function nova(code) { return { v: 1, code: code, phase: "lobby", step: 0, night: 0, day: 0, players: [], host: null, set: JSON.parse(JSON.stringify(TYPOVI)), picks: {}, soft: {}, res: null, timer: null, speaker: null, said: [], revote: null, ev: null, winner: null, lastHeal: null, lastCat: null, selfHeal: false, locked: false, log: [], games: 0 }; }
   // Скільки яких ролей радимо на n гравців
   function nabir(n) {
     var m = n < 7 ? 1 : n < 10 ? 2 : 3;
-    return { maf: m >= 2 ? m - 1 : m, don: m >= 2 ? 1 : 0, cop: 1, doc: n >= 6 ? 1 : 0 };
+    return { maf: m >= 2 ? m - 1 : m, don: m >= 2 ? 1 : 0, cop: 1, doc: n >= 6 ? 1 : 0, cat: n >= 7 ? 1 : 0 };
   }
-  function roliHry(s) { return s.set.roles || nabir(s.players.length); }
+  function roliHry(s) { return s.set.roles ? Object.assign({ cat: 0 }, s.set.roles) : nabir(s.players.length); }
   function perevirRoli(n, r) {
-    var m = r.maf + r.don, z = m + r.cop + r.doc;
+    var m = r.maf + r.don, z = m + r.cop + r.doc + (r.cat || 0);
     if (n < MIN) return "few"; if (m < 1) return "nomaf"; if (z > n) return "many"; if (m * 2 >= n) return "power"; return "";
   }
   function g(s, id) { for (var i = 0; i < s.players.length; i++) if (s.players[i].id === id) return s.players[i]; return null; }
@@ -32,17 +32,20 @@
 
   function rozdaty(s) {
     var n = s.players.length, r = roliHry(s), e = perevirRoli(n, r); if (e) return e;
-    var k = []; ["maf", "don", "cop", "doc"].forEach(function (x) { for (var i = 0; i < r[x]; i++) k.push(x); }); while (k.length < n) k.push("civ"); peremishaty(k);
+    var k = []; ["maf", "don", "cop", "doc", "cat"].forEach(function (x) { for (var i = 0; i < r[x]; i++) k.push(x); }); while (k.length < n) k.push("civ"); peremishaty(k);
     s.players.forEach(function (p, i) { p.role = k[i]; p.alive = true; p.out = null; p.seen = false; p.n = i + 1; });
-    s.night = s.day = 0; s.picks = {}; s.soft = {}; s.res = null; s.revote = null; s.ev = null; s.winner = null; s.lastHeal = null; s.selfHeal = false; s.log = []; s.said = []; s.speaker = null; s.deck = r; s.dead = null;
+    s.night = s.day = 0; s.picks = {}; s.soft = {}; s.res = null; s.revote = null; s.ev = null; s.winner = null; s.lastHeal = null; s.lastCat = null; s.selfHeal = false; s.log = []; s.said = []; s.speaker = null; s.deck = r; s.dead = null;
     return "";
   }
   // Які ролі прокидаються цієї ночі. Якщо ролі вибулих приховані, ведучий «будить» і тих, кого вже немає, щоб місто не здогадалося
   function nich(s) {
     var L = ["n-mafia"]; if (s.set.meet && s.night === 1) return L;
+    var kt = zRolliu(s, "cat"); if (kt && (kt.alive || !s.set.reveal)) L.unshift("n-cat"); // Кішка ходить першою: її жертва цієї ночі безсила
     [["n-don", "don"], ["n-cop", "cop"], ["n-doc", "doc"]].forEach(function (x) { var p = zRolliu(s, x[1]); if (p && (p.alive || !s.set.reveal)) L.push(x[0]); });
     return L;
   }
+  // Кого цієї ночі зупинила Кішка
+  function blok(s) { var c = zRolliu(s, "cat"); return c && c.alive ? (s.picks["n-cat"] || {})[c.id] || null : null; }
   function peremoha(s) {
     var z = zhyvi(s), m = z.filter(function (p) { return MAF[p.role]; }).length;
     return m === 0 ? "town" : m * 2 >= z.length ? "mafia" : null;
@@ -72,7 +75,7 @@
       var dc = zRolliu(s, "doc"), lik = dc && dc.alive ? (s.picks["n-doc"] || {})[dc.id] || null : null;
       if (dc && dc.alive) { if (lik === dc.id) s.selfHeal = true; s.lastHeal = lik; }
       if (!zhertva) ev.miss = true; else if (zhertva === lik) ev.saved = zhertva; else ev.killed = zhertva;
-      if (lik) zapys(s, { t: "heal", id: lik }); if (ev.saved) zapys(s, { t: "saved", id: ev.saved }); if (ev.miss) zapys(s, { t: "miss" });
+      if (lik) zapys(s, { t: "heal", id: lik }); if (ev.saved) zapys(s, { t: "saved", id: ev.saved }); var ct = zRolliu(s, "cat"); if (ct && ct.alive) s.lastCat = blok(s); if (ev.miss) zapys(s, { t: "miss" });
     }
     s.day++; s.ev = ev; faza(s, "dawn", now); s.dead = ev.killed; if (ev.killed) vybuv(s, ev.killed, "night");
   }
@@ -81,7 +84,7 @@
     now = now || Date.now(); var f = s.phase, e;
     if (f === "lobby") { e = rozdaty(s); if (e) return e; faza(s, "deal", now); return ""; }
     if (f === "deal") { novaNich(s, now); return ""; }
-    if (f === "sleep") { faza(s, "n-mafia", now); return ""; }
+    if (f === "sleep") { faza(s, nich(s)[0], now); return ""; }
     if (f.indexOf("n-") === 0) { var L = nich(s), i = L.indexOf(f); if (i >= 0 && L[i + 1]) faza(s, L[i + 1], now); else svitanok(s, now); return ""; }
     if (f === "dawn" || f === "verdict") {
       if (s.winner) { s.games++; faza(s, "over", now); return ""; }
@@ -109,6 +112,8 @@
   // Що зараз може обрати гравець
   function mozhe(s, p) {
     if (!p || !p.alive) return null; var z = zhyvi(s), f = s.phase;
+    if (f === "n-cat" && p.role === "cat") return { t: "cat", k: ids(z.filter(function (x) { return x.id !== p.id && x.id !== s.lastCat; })) };
+    if (f.indexOf("n-") === 0 && blok(s) === p.id && prokynulysia(s, p) && !(s.set.meet && s.night === 1)) return { t: "blok", k: [] };
     if (f === "n-mafia" && MAF[p.role] && !(s.set.meet && s.night === 1)) return { t: "kill", k: ids(z.filter(function (x) { return !MAF[x.role]; })) };
     if (f === "n-don" && p.role === "don") return { t: "don", k: ids(z.filter(function (x) { return !MAF[x.role]; })) };
     if (f === "n-cop" && p.role === "cop") return { t: "cop", k: ids(z.filter(function (x) { return x.id !== p.id; })) };
@@ -126,6 +131,7 @@
     if (m.k.indexOf(target) < 0) return false;
     if (!tverdo) { s.soft[id] = target; return true; }
     P[id] = target; delete s.soft[id];
+    if (m.t === "cat") { s.log = s.log.filter(function (x) { return !(x.t === "cat" && x.n === s.night); }); zapys(s, { t: "cat", id: target }); }
     if (m.t === "cop" || m.t === "don") { var r = g(s, target).role, ok = m.t === "cop" ? !!MAF[r] : r === "cop"; s.res = { t: m.t, who: id, target: target, ok: ok }; zapys(s, { t: m.t, id: target, ok: ok }); }
     return true;
   }
@@ -166,9 +172,10 @@
     if (s.phase === "vote" || (bach && nich0 && (mafNich || host || pryvyd))) { o.aim = Object.assign({}, s.picks[kliuch(s)] || {}); if (s.phase !== "vote") o.soft = Object.assign({}, s.soft); }
     if (s.phase === "vote" && s.revote) o.revote = s.revote;
     if (s.ev && (s.phase === "dawn" || s.phase === "verdict" || s.phase === "vote" || s.phase === "last")) { o.ev = { t: s.ev.t, killed: s.ev.killed, out: s.ev.out, c: s.ev.c, tie: s.ev.tie, ids: s.ev.ids, meet: s.ev.meet, quiet: s.ev.t === "dawn" && !s.ev.killed }; if (host) { o.ev.saved = s.ev.saved; o.ev.miss = s.ev.miss; } }
+    if ((host || pryvyd) && nich0) o.blok = blok(s);
     if (host) { o.ready = hotovo(s); if (s.res) o.res = s.res; o.err = s.phase === "lobby" ? perevirRoli(s.players.length, roliHry(s)) : ""; }
     if (host || s.phase === "over") o.log = s.log;
     return o;
   }
-  return { MIN: MIN, MAX: MAX, MAF: MAF, nova: nova, nabir: nabir, roliHry: roliHry, perevirRoli: perevirRoli, dali: dali, dia: dia, mozhe: mozhe, hotovo: hotovo, vyd: vyd, g: g, zhyvi: zhyvi, vybuv: vybuv, doHolosuvannia: doHolosuvannia, vilno: vilno, holos: holos, zRolliu: zRolliu, peremishaty: peremishaty, rnd: rnd, nich: nich };
+  return { MIN: MIN, MAX: MAX, MAF: MAF, nova: nova, nabir: nabir, roliHry: roliHry, perevirRoli: perevirRoli, dali: dali, dia: dia, mozhe: mozhe, hotovo: hotovo, vyd: vyd, g: g, zhyvi: zhyvi, vybuv: vybuv, doHolosuvannia: doHolosuvannia, vilno: vilno, holos: holos, zRolliu: zRolliu, blok: blok, peremishaty: peremishaty, rnd: rnd, nich: nich };
 });

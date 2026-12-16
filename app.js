@@ -34,7 +34,7 @@
   function golovna() {
     hScena = GOLOVNA(home, T, Zv);
     VYHLIAD(home.querySelector(".vygl .vyh"), T);
-    if (CFG.kartynky) home.querySelectorAll(".rl svg").forEach(function (s, i) { s.outerHTML = art(["civ", "maf", "don", "cop", "doc"][i], 1); });
+    if (CFG.kartynky) home.querySelectorAll(".rl svg").forEach(function (s, i) { s.outerHTML = art(["civ", "maf", "don", "cop", "doc", "cat"][i], 1); });
     home.querySelectorAll("[data-new]").forEach(function (b) { b.addEventListener("click", function () { pered(ZV.kod(), true); }); });
     var fm = home.querySelector(".h-join"); fm.addEventListener("submit", function (e) { e.preventDefault(); var v = fm.kod.value.trim(), m = v.match(/[?&]r=([A-Za-z0-9]+)/), c = chyst(m ? m[1] : v); if (c.length !== 6) { home.querySelector(".h-err").textContent = T.badCode; fm.kod.focus(); return; } pered(c, false); });
     var r = chyst(q.get("r")); if (r.length === 6) {
@@ -204,6 +204,8 @@
       // хто в кого цілиться, голоси
       var ai = "", C = 0; if (v.aim) { Object.keys(v.aim).forEach(function (k) { if (v.aim[k] === p.id) { C++; ai += "<span>" + esc(imia(k)) + "</span>"; } }); } if (v.soft) Object.keys(v.soft).forEach(function (k) { if (v.soft[k] === p.id && k !== my) ai += '<span class="so">' + esc(imia(k)) + "</span>"; });
       if (v.phase === "vote" && C) ai = '<span class="ct">' + C + "</span>" + ai; if ((v.phase === "verdict") && v.ev && v.ev.c && v.ev.c[p.id]) ai = '<span class="ct">' + v.ev.c[p.id] + "</span>"; var A = $(".ai", t); if (A.dataset.h !== ai) { A.innerHTML = ai; A.dataset.h = ai; }
+      // слід кігтів: до кого прийшла Кішка (бачать вона сама й ведучий)
+      var kg = $(".kg", t), kO = v.blok === p.id || (act && act.t === "cat" && act.done === p.id); if (kg && !kO) kg.remove(); if (kO && !kg) t.appendChild(el("div", "kg", '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLength="1" d="M36 6C32 22 28 38 18 54"/><path pathLength="1" d="M52 4C49 24 44 42 34 57"/><path pathLength="1" d="M68 6C66 24 61 40 52 54"/></svg>'));
       var cf = $(".cf", t); if (so && can) { if (!cf) t.appendChild(el("div", "cf", T.sure2)); } else if (cf) cf.remove();
       var rz = $(".rz", t), R = !v.isHost && v.res && v.res.target === p.id ? v.res : null; if (rz && !R) rz.remove(); if (R && !rz) { t.appendChild(el("div", "rz" + (R.ok ? "" : " no"), (R.ok ? I.ok : I.no) + "<span>" + T["r_" + R.t + (R.ok ? 1 : 0)] + "</span>")); Zv.play(R.ok ? "yes" : "no"); }
     });
@@ -226,6 +228,8 @@
   }
   // Удар: кімната здригається, віконце спалахує
   function udar(id) { if (MIASTO.tykho()) return; var s = $(".stil"), t = G.tiles[id]; if (s) s.animate([0, -9, 8, -6, 5, -2, 0].map(function (x) { return { transform: "translate(" + x + "px," + -x / 2 + "px)" }; }), { duration: 480 }); if (t) { var f = el("div", "spl2"); t.appendChild(f); setTimeout(function () { f.remove(); }, 900); } }
+  // Кішка пробігає екраном того, кого зупинила
+  function lapky() { var s = $(".stil"), o = $(".lpk"); if (o) o.remove(); if (!s) return; var d = el("div", "lpk"), h = ""; for (var i = 0; i < 9; i++) h += '<i style="--i:' + i + ";left:" + (4 + i * 11) + "%;top:" + (74 - i * 6.5 + (i % 2 ? 9 : 0)) + '%"><svg viewBox="0 0 40 40"><path d="M20 19c7 0 12 6 11 11s-7 5-11 5-10 0-11-5 4-11 11-11z"/><ellipse cx="7" cy="17" rx="4" ry="5.500"/><ellipse cx="15.500" cy="9" rx="4" ry="6"/><ellipse cx="24.500" cy="9" rx="4" ry="6"/><ellipse cx="33" cy="17" rx="4" ry="5.500"/></svg></i>'; d.innerHTML = h + '<b>' + MIASTO.emblema("cat") + "</b>"; d.setAttribute("aria-hidden", "true"); s.appendChild(d); setTimeout(function () { d.remove(); }, 3600); Zv.play("cat"); }
   function imia(id) { var p = G.v.players.filter(function (x) { return x.id === id; })[0]; return p ? p.name : ""; }
   // Браузер не пускає звук до першого дотику: показуємо відео без звуку й просимо натиснути «OK»
   function hrai(v) {
@@ -249,7 +253,7 @@
   function zakryto(a) { return (a.t === "cop" || a.t === "don") && !!a.done; }
   function klats(id) {
     var v = G.v, a = v && v.act; if (!a || a.k.indexOf(id) < 0 || zakryto(a)) return; if (a.done === id) return;
-    var tv = G.so === id && G.soS === v.step; G.so = tv ? null : id; G.soS = v.step; Zv.play(tv ? "pick" : "aim"); G.kl && G.kl.send({ t: "pick", id: id, hard: tv, step: v.step }); plytky(); dija();
+    var tv = G.so === id && G.soS === v.step; G.so = tv ? null : id; G.soS = v.step; Zv.play(tv ? (a.t === "cat" ? "cat" : "pick") : "aim"); G.kl && G.kl.send({ t: "pick", id: id, hard: tv, step: v.step }); plytky(); dija();
   }
 
   // ---------- Оновлення екрана ----------
@@ -268,14 +272,14 @@
   function hodynnyk() { var t = $(".tm"); if (!t || !G) return; if (!G.end) { t.hidden = true; return; } var s = Math.max(0, Math.ceil((G.end - Date.now()) / 1000)); t.style.setProperty("--p", Math.max(0, Math.min(100, (G.end - Date.now()) / (G.v.dur || 1) * 100)).toFixed(1) + "%"); t.hidden = false; t.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); t.classList.toggle("malo", s <= 5); if (!s && G.pik) { G.pik = false; Zv.play("time"); } }
   function dija() {
     var v = G.v, s = $(".stil"), o = $(".dii:not(.sn)"), h = "", k = "var(--pink)"; if (!s) return; var a = v.act;
-    if (a) { var d = a.done; h = zakryto(a) ? "" : d === "0" ? T.abstained : d ? T.picked + ": " + esc(imia(d)) : T["a_" + a.t]; k = { kill: "var(--pink)", don: "var(--sun)", cop: "var(--lime)", doc: "var(--mint)", vote: "var(--sun)" }[a.t]; if (a.t === "kill" && d && v.aim && Object.keys(v.aim).some(function (x) { return v.aim[x] !== d; })) h = T.mafDiff; if (a.t === "vote" && d !== "0") h += ' <button class="btn" type="button" data-ab>' + T.abstain + "</button>"; }
+    if (a) { var d = a.done; h = zakryto(a) ? "" : d === "0" ? T.abstained : d ? T.picked + ": " + esc(imia(d)) : T["a_" + a.t]; k = { kill: "var(--pink)", don: "var(--sun)", cop: "var(--lime)", doc: "var(--mint)", cat: "var(--cat)", blok: "var(--cat)", vote: "var(--sun)" }[a.t]; if (a.t === "kill" && d && v.aim && Object.keys(v.aim).some(function (x) { return v.aim[x] !== d; })) h = T.mafDiff; if (a.t === "vote" && d !== "0") h += ' <button class="btn" type="button" data-ab>' + T.abstain + "</button>"; }
     else if (v.phase === "n-mafia" && v.me && v.me.alive) h = T.meet; else if (v.ghost && v.phase !== "over") { h = /^(n-|sleep)/.test(v.phase) ? f(T.watch, { n: v.night }) : T.ghost; k = "var(--mint)"; } else if (v.phase === "talk" && v.me && v.speaker === v.me.id) { h = T.yourTurn; k = "var(--lime)"; }
     var sit = $(".sit"), pid = h || $(".dii.sn") ? "3.5rem" : "0"; if (sit.style.top !== pid) { sit.style.top = pid; rozklad(); } if (!h) { if (o) o.remove(); return; } if (!o) { o = el("div", "dii"); o.setAttribute("role", "status"); s.appendChild(o); } if (o.dataset.h !== h) { o.innerHTML = "<span>" + h + "</span>"; var b = $("button", o); if (b) { o.appendChild(b); b.onclick = function () { G.kl.send({ t: "pick", id: "0", hard: true, step: G.v.step }); }; } o.dataset.h = h; } o.style.setProperty("--k", k);
   }
   function litery(t) { var i = 0; return t.split(" ").map(function (w) { return '<span style="--i:' + i++ * 3 + '">' + w + "</span>"; }).join(" "); }
   // Місто засинає: екран заплющується, і під ним справді нічого не видно
   function nichEkran(v, st, znovu) {
-    var sp = v.phase === "night" || v.phase === "sleep", str = G.stream && !sp && v.act && /^(kill|don|cop|doc)$/.test(v.act.t) && G.strOk !== v.step, tr = sp ? "son" : str ? "str" : "", sit = $(".sit"); if (!znovu && G.son === tr && !(v.phase === "dawn" && /^n-/.test(st.phase || ""))) return; var buv = G.son; G.son = tr; var s = $(".son");
+    var sp = v.phase === "night" || v.phase === "sleep", str = G.stream && !sp && v.act && /^(kill|don|cop|doc|cat)$/.test(v.act.t) && G.strOk !== v.step, tr = sp ? "son" : str ? "str" : "", sit = $(".sit"); if (!znovu && G.son === tr && !(v.phase === "dawn" && /^n-/.test(st.phase || ""))) return; var buv = G.son; G.son = tr; var s = $(".son");
     if (tr) {
       if (!s) { s = el("div", "son", '<div class="pov v"></div><div class="pov n"></div><canvas></canvas><div class="tx"></div>'); if (v.isHost) { s.classList.add("u"); $(".stil").appendChild(s); } else root.appendChild(s); G.sc = new MIASTO.Scena($("canvas", s)); G.sc.x = .5; G.sc.y = .2; G.sc.n = .12; G.sc.vikna = .9; }
       clearTimeout(G.t1); clearTimeout(G.t2); s.classList.remove("zak"); G.sc.start(); var tx = $(".tx", s);
@@ -293,6 +297,7 @@
   function podii(v, st, znovu) {
     var dl = $(".dl"), fin = $(".fin"); if (dl && v.phase !== "deal") dl.remove(); if ($(".prom") && v.phase !== "over") $(".prom").remove(); if (fin && v.phase !== "over") { fin.remove(); $(".sit").style.bottom = ""; rozklad(); } if (v.phase === "deal" && v.me && !znovu) karta(false); if (v.phase === "over") finish(v, znovu); if (znovu || st.phase === v.phase && v.phase !== "vote" && v.phase !== "talk") return;
     var r = function (id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return p && p.role && !p.alive && v.set.reveal ? f(T.wasRole, { r: T.roli[p.role][0] }) : ""; };
+    if (v.act && v.act.t === "blok") setTimeout(lapky, 700);
     if (v.phase === "dawn" && v.ev) { if (v.ev.killed) { oholos(esc(f(T.killed, { n: imia(v.ev.killed) })), r(v.ev.killed), "var(--pink)", 3700); setTimeout(function () { Zv.play("kill"); udar(v.ev.killed); }, 3700); } else oholos(T.quiet, T.quietT, "var(--mint)", 3700); }
     if (v.phase === "vote") { oholos(v.revote ? T.revote : T.vote, v.revote ? v.revote.map(imia).map(esc).join(", ") : "", "var(--sun)"); Zv.play("vote"); }
     if (v.phase === "verdict" && v.ev) { if (v.ev.out) { oholos(T.outV + " " + esc(imia(v.ev.out)), r(v.ev.out), "var(--coral)"); Zv.play("kill"); udar(v.ev.out); } else oholos(T.noneV, T.noneVT, "var(--mint)"); }
@@ -314,7 +319,7 @@
       if (!MIASTO.tykho()) { var c = el("div", "kf"), F = m ? ["var(--lime)", "var(--sun)", "var(--mint)", "#fff"] : ["var(--pink)", "var(--coral)", "var(--sun)", "#fff"]; for (var i = 0; i < 90; i++) { var x = el("i"); x.style.cssText = "left:" + Math.random() * 100 + "%;background:" + F[i % 4] + ";animation-delay:" + Math.random() * 1.6 + "s;--x:" + (Math.random() * 30 - 15) + "vw;--r:" + (Math.random() * 1400 - 700) + "deg"; c.appendChild(x); } root.appendChild(c); setTimeout(function () { c.remove(); }, 5600); }
     }, znovu ? 0 : 400);
   }
-  function istoriia() { var v = G.v, h = (v.log || []).map(function (x) { var k = x.t === "night" ? T.l_night : x.t === "vote" ? T.l_vote : x.t === "saved" ? T.l_saved : x.t === "miss" ? T.l_miss : x.t === "kick" ? T.l_kick : x.t === "cop" || x.t === "don" ? T["l_" + x.t + (x.ok ? 1 : 0)] : ""; return k ? "<li>" + esc(f(k, { n: x.n, d: x.d, x: imia(x.id) })) + "</li>" : ""; }).join(""); vikno("<h2>" + T.story + "</h2><ol>" + h + '</ol><p>' + T.support + '</p><div class="rw"><button class="btn sm" type="button" data-donat>' + I.heart + T.donate + "</button></div>"); }
+  function istoriia() { var v = G.v, h = (v.log || []).map(function (x) { var k = x.t === "night" ? T.l_night : x.t === "vote" ? T.l_vote : x.t === "saved" ? T.l_saved : x.t === "miss" ? T.l_miss : x.t === "cat" ? T.l_cat : x.t === "kick" ? T.l_kick : x.t === "cop" || x.t === "don" ? T["l_" + x.t + (x.ok ? 1 : 0)] : ""; return k ? "<li>" + esc(f(k, { n: x.n, d: x.d, x: imia(x.id) })) + "</li>" : ""; }).join(""); vikno("<h2>" + T.story + "</h2><ol>" + h + '</ol><p>' + T.support + '</p><div class="rw"><button class="btn sm" type="button" data-donat>' + I.heart + T.donate + "</button></div>"); }
 
   // ---------- Панель ведучого ----------
   function panel() {
@@ -325,7 +330,7 @@
     if (G.tab === "gra") h = '<div class="chy"><small>' + T.read + "</small>" + o.say.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + (o.hint ? '<p class="pd">' + esc(o.hint) + "</p>" : "") + "</div>";
     else if (G.tab === "ppl") h = '<ul class="li">' + v.players.map(function (x) { var r = x.role; return '<li><span style="' + (r ? farby(r) : "") + '">' + (r && !G.stream ? art(r) : I.user) + '</span><div class="' + (x.alive ? "" : "ds") + '"><b>' + x.n + ". " + esc(x.name) + "</b><small>" + (!x.on ? T.offline : !x.cam ? T.off : r && !G.stream ? T.roli[r][0] : "") + '</small></div><div class="ac">' + (lob ? (x.on ? '<button class="mn" type="button" data-mk="' + x.id + '">' + T.mkHost + "</button>" : "") + '<button class="mn" type="button" data-ki="' + x.id + '">' + T.kickB + "</button>" : x.alive && v.phase !== "over" ? '<button class="mn" type="button" data-ob="' + x.id + '">' + T.outB + "</button>" : "") + "</div></li>"; }).join("") + "</ul>" + (lob ? '<div class="rw" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.9rem"><button class="mn" style="background:var(--chalk)" type="button" data-rh>' + T.rndHost + '</button><button class="mn" style="background:var(--chalk)" type="button" data-lk>' + (s.locked ? T.unlock : T.lock) + "</button></div>" : "");
     else { var R = HRA.roliHry(s), S = s.set, stp = function (k, t, n) { return '<div class="sr"><span>' + t + '</span><span class="stp"><button type="button" data-st="' + k + '" data-d="-1" aria-label="−">−</button><b>' + n + '</b><button type="button" data-st="' + k + '" data-d="1" aria-label="+">+</button></span></div>'; }, sw = function (k, t, on) { return '<label class="sr"><span>' + t + '</span><input type="checkbox" class="sw" data-sw="' + k + '"' + (on ? " checked" : "") + "></label>"; };
-      h = "<h2>" + T.s_roles + "</h2>" + sw("auto", S.roles ? T.s_auto : f(T.s_autoOn, { n: v.players.length }), !S.roles) + ["maf", "don", "cop", "doc"].map(function (k) { return stp(k, T.roli[k][0], R[k]); }).join("") + "<h2>" + T.s_rules + "</h2>" + sw("meet", T.s_meet, S.meet) + sw("reveal", T.s_reveal, S.reveal) + sw("talk", T.s_circle, S.talk === "circle") + sw("last", T.s_last, S.last) + sw("ghosts", T.s_ghosts, S.ghosts) + sw("noCam", T.s_nocam, S.noCam) + stp("tTalk", T.s_tTalk, S.tTalk) + stp("tNight", T.s_tNight, S.tNight) + stp("tVote", T.s_tVote, S.tVote); }
+      h = "<h2>" + T.s_roles + "</h2>" + sw("auto", S.roles ? T.s_auto : f(T.s_autoOn, { n: v.players.length }), !S.roles) + ["maf", "don", "cop", "doc", "cat"].map(function (k) { return stp(k, T.roli[k][0], R[k]); }).join("") + "<h2>" + T.s_rules + "</h2>" + sw("meet", T.s_meet, S.meet) + sw("reveal", T.s_reveal, S.reveal) + sw("talk", T.s_circle, S.talk === "circle") + sw("last", T.s_last, S.last) + sw("ghosts", T.s_ghosts, S.ghosts) + sw("noCam", T.s_nocam, S.noCam) + stp("tTalk", T.s_tTalk, S.tTalk) + stp("tNight", T.s_tNight, S.tNight) + stp("tVote", T.s_tVote, S.tVote); }
     var B = $(".bd", p), key = G.tab + h; if (B.dataset.k !== key) { var sc = B.dataset.t === G.tab ? B.scrollTop : 0; B.innerHTML = h; B.dataset.k = key; B.dataset.t = G.tab; B.scrollTop = sc; }
     // низ: головна кнопка
     var nc = lob && !s.set.noCam ? v.players.filter(function (x) { return !x.cam || !x.on; }).map(function (x) { return x.name; }) : [], stn = "", dis = false;

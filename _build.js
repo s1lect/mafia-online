@@ -1,7 +1,7 @@
 // Збирає index.html, en/index.html і сторінки конфіденційності з teksty.js:  node _build.js
 // Коли з'явиться власний домен: змініть адресу B і створіть файл CNAME
 const fs=require('fs'),path=require('path'),D=__dirname;global.window=global;global.HRA=require(D+'/hra.js');global.matchMedia=()=>({matches:true});require(D+'/teksty.js');require(D+'/scena.js');global.document={documentElement:{dataset:{}}};global.localStorage=undefined;const TM=Function('document','localStorage','location','indexedDB','addEventListener','dispatchEvent',fs.readFileSync(D+'/temy.js','utf8')+';return window.TEMA')({documentElement:{dataset:{}}},{getItem(){return null}},{search:''},{open(){throw 0}},()=>{},()=>{});
-const V=process.argv[2]||Date.now().toString(36),B='https://s1lect.github.io/mafia-online/',SITE='https://molodprostir.com.ua/';
+const V=process.argv[2]||Date.now().toString(36),B='https://mafia-game.online/',SITE='https://molodprostir.com.ua/';
 const PROST=fs.readFileSync(D+'/img/povir-u-sebe.svg','utf8');
 const znak=(m,k,s,p)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="40" r="20" fill="${m}"/><g fill="${p}" opacity=".5"><circle cx="24" cy="46" r="3.4"/><circle cx="39" cy="50" r="4.600"/><circle cx="43" cy="39" r="2"/></g><g transform="rotate(-9 32 32)"><path d="M16.500 32C17 20 19.500 11 25.500 11.800c3 .4 4.300 2.400 6.500 2.400s3.500-2 6.500-2.400C44.500 11 47 20 47.500 32z" fill="${k}"/><path d="M16.300 32.500l.8-6.500c9 3 21 3 29.800 0l.8 6.500z" fill="${s}"/><path d="M3.500 30c8 2 17 .5 28.500.5S52.500 32 60.500 30C56 37.500 44 39 32 39S8 37.500 3.500 30z" fill="${k}"/></g></svg>`;
 const LOGO=znak('var(--mis)','var(--hat)','var(--lime)','var(--rim)');

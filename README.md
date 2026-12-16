@@ -15,9 +15,8 @@
 
 Сторінки `index.html` та `en/index.html` збирає команда `node _build.js 1` (число щоразу більше, щоб браузери взяли нову версію).
 
-## Власна адреса
+## Адреса
 
-1. Змініть адресу `B` на початку `_build.js` і зберіть сторінки.
-2. Додайте файл `CNAME` зі своїм доменом.
+Сайт відкривається на https://mafia-game.online/. Домен записано у файлі `CNAME` і в адресі `B` на початку `_build.js`.
 
 Шрифти: Yeseva One, Dela Gothic One, Alumni Sans, Tektur, Rubik, Onest (ліцензія SIL OFL). З'єднання: PeerJS (MIT).

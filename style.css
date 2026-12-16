@@ -154,3 +154,4 @@ p { margin: 0; } a { color: inherit; } button, input, select { font: inherit; co
 @media (max-width: 700px) { .plt { bottom: auto; top: 3.6rem; } .plt-o { order: 0; } .sbt { font-size: .95rem; } }
 .kim .up { background: linear-gradient(color-mix(in srgb, var(--deep) 88%, transparent), transparent); } .kim > .fon { filter: brightness(.82); }
 [data-tema=foto] .kim > .fon { filter: none; }
+.pl .ai { max-width: 48%; }

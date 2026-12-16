@@ -27,8 +27,8 @@
       p.on("open", function () { if (!open) { open = true; trymaty(p); h.open(); } });
       p.on("connection", function (c) {
         c.on("data", function (m) {
-          if (!m || typeof m !== "object" || JSON.stringify(m).length > 4000) return;
-          if (m.t === "hello") { c.bach = Date.now(); var o = h.hello(m, c); if (!o) { try { c.send({ t: "no", why: h.why || "full" }); } catch (e) {} setTimeout(function () { c.close(); }, 600); return; } c.hid = o; var st = me.conns[o]; me.conns[o] = c; if (st && st !== c) try { st.close(); } catch (e) {} h.change(); }
+          if (!m || typeof m !== "object" || JSON.stringify(m).length > 4000) return; var ts = Math.floor(Date.now() / 1000); if (c.ts !== ts) { c.ts = ts; c.lk = 0; } if (++c.lk > 40) { c.close(); return; } /* засипати ведучого повідомленнями не вийде */
+          if (m.t === "hello") { if (c.peer && m.peer !== c.peer) return; c.bach = Date.now(); var o = h.hello(m, c); /* назватися чужою адресою не можна */ if (!o) { try { c.send({ t: "no", why: h.why || "full" }); } catch (e) {} setTimeout(function () { c.close(); }, 600); return; } c.hid = o; var st = me.conns[o]; me.conns[o] = c; if (st && st !== c) try { st.close(); } catch (e) {} h.change(); }
           else if (m.t === "ping") { c.bach = Date.now(); try { c.send({ t: "pong" }); } catch (e) {} }
           else if (c.hid && me.conns[c.hid] === c) { c.bach = Date.now(); h.msg(c.hid, m); }
         });

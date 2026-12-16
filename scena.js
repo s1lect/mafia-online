@@ -9,10 +9,16 @@
   function kl(v, a, b) { return Math.max(0, Math.min(1, (v - a) / (b - a))); }
   function gl(t) { return t * t * (3 - 2 * t); }
 
+  // ---------- Мальовані міста ----------
+  // Кожне місто має три кадри тієї самої вулиці: ранок (r), вечір (v), ніч (n), ближчий шар (p) і високу ніч для телефона (t)
+  var OB = {}, zt = 0;
+  function ob(k) { var o = OB[k]; if (!o) { o = OB[k] = new Image(); o.decoding = "async"; o.onload = function () { o.je = 1; clearTimeout(zt); zt = setTimeout(function () { dispatchEvent(new Event("tema")); }, 20); }; o.src = BAZA + "img/misto/" + k + ".webp"; } return o.je ? o : null; }
+  function temnyi(k) { var d = OB[k + "#"], o = ob(k); if (d || !o) return d || null; d = OB[k + "#"] = document.createElement("canvas"); d.width = o.naturalWidth; d.height = o.naturalHeight; var g = d.getContext("2d"); g.drawImage(o, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(6,4,24,.58)"; g.fillRect(0, 0, d.width, d.height); return d; }
+
   // n: 0 день … .5 захід сонця … 1 ніч; vikna: яка частина вікон світиться; px/py: куди дивиться мишка (-1…1)
   function Scena(cv) {
     var me = this, g = cv.getContext("2d"), W = 0, H = 0, L = [], Z = [], A = [], id = 0, t0 = performance.now(), ost = 0, pad = null, u = 1, sx = 0, sy0 = 0, O = [], P = null;
-    me.n = 1; me.vikna = .5; me.ruh = null; me.x = .72; me.y = .25; me.h = 1; me.px = 0; me.py = 0; me.vul = false; me.zsuv = 0; me.tema = null; me.mis = true;
+    me.n = 1; me.vikna = .5; me.ruh = null; me.x = .72; me.y = .25; me.h = 1; me.px = 0; me.py = 0; me.vul = false; me.zsuv = 0; me.tema = null; me.mis = true; me.shar = false; me.fx = .5;
     function budynky() {
       var r = zerno(77), vys = P.dah === "skhyl" ? .72 : P.dah === "deko" ? 1.04 : 1; u = Math.max(H / 900, .55); L = [];
       [[.30, .52, 70, 130], [.22, .42, 80, 150], [.10, .27, 90, 190]].forEach(function (c, k) {
@@ -48,6 +54,7 @@
       var n = me.n, F = P.foto && TEMA.foto; if (F) { // своє фото замість міста: вночі темнішає
         var kl0 = [W, H, F.im.src, F.fx, F.fy, F.dim, n, sx.toFixed(3), sy0.toFixed(3)].join(); if (me.kl0 === kl0) return; me.kl0 = kl0; // нічого не змінилося: не перемальовуємо
         var iw = F.im.naturalWidth, ih = F.im.naturalHeight, kf = Math.max(W / iw, H / ih) * 1.03; g.drawImage(F.im, (W - iw * kf) * F.fx - sx * 9 * u, (H - ih * kf) * F.fy - sy0 * 6 * u, iw * kf, ih * kf); g.fillStyle = "rgba(4,5,14," + Math.min(.9, F.dim + (me.mis ? .42 : .22) * kl(n, .5, 1)) + ")"; g.fillRect(0, 0, W, H); if (me.mis && n > .55) misiats(Math.min(W, H), n); return; }
+      if (!me.tema) { obraz(t, n); return; }
       var gr = g.createLinearGradient(0, 0, 0, H * .85); [0, .6, 1].forEach(function (x, i) { gr.addColorStop(x, tri(P.sky[i][0], P.sky[i][1], P.sky[i][2], n)); }); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       var zk = kl(n, .45, 1); if (zk) Z.forEach(function (z) { g.globalAlpha = zk * (.45 + .55 * Math.abs(Math.sin(t * .7 + z[3]))); g.fillStyle = "#fff"; kolo(z[0] * W - sx * 8 * u * z[2], z[1] * H, z[2] * u * 1.2); }); g.globalAlpha = 1;
       var M = Math.min(W, H), sxx = W * me.x - sx * 14 * u, sy = H * (me.y + (1.25 - me.y) * gl(kl(n, 0, .95))); if (sy < H * 1.2) { var sr = M * .16, hs = g.createRadialGradient(sxx, sy, sr * .6, sxx, sy, sr * 3.4); hs.addColorStop(0, rg(P.sun, .5)); hs.addColorStop(1, rg(P.sun, 0)); g.fillStyle = hs; g.fillRect(sxx - sr * 4, sy - sr * 4, sr * 8, sr * 8); g.fillStyle = P.sun; kolo(sxx, sy, sr); }
@@ -69,6 +76,18 @@
       });
       if (me.vul) vulytsia(t, n); opady(t);
     };
+    function klady(o, a, fx, zb, ps, dy) { // картинка на весь екран із легким зсувом за мишкою
+      var w = o.naturalWidth || o.width, h = o.naturalHeight || o.height, k = Math.max(W / w, H / h) * zb; g.globalAlpha = a; g.drawImage(o, (W - w * k) * fx - sx * ps * u, (H - h * k) * (dy == null ? .5 : dy) - sy0 * ps * .4 * u, w * k, h * k); g.globalAlpha = 1;
+    }
+    function obraz(t, n) {
+      var k = P.k, vuz = W / H < .85, fx = vuz ? .93 : .5, zb = 1.045 + me.zsuv * .05, nich = kl(n, .5, 1), ran = 1 - kl(n, 0, .5), v = ob(k + "-v"), b = v || ob(k + "-mini"), N = nich ? (vuz ? ob(k + "-t") : 0) || ob(k + "-n") : null, r = ran ? ob(k + "-r") : null, p = me.shar ? ob(k + "-p") : null;
+      var kl0 = [W, H, k, !!v, !!N, !!r, !!p, n, sx.toFixed(3), sy0.toFixed(3), me.zsuv.toFixed(3), P.opad === "promeni" || P.opad ? t.toFixed(2) : 0].join(); if (me.kl0 === kl0) return; me.kl0 = kl0;
+      if (b) klady(b, 1, fx, zb, 12); else { var gr = g.createLinearGradient(0, 0, 0, H); P.sky.forEach(function (c, i) { gr.addColorStop(i / 2, c[1]); }); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+      if (r) klady(r, ran, fx, zb, 12); if (N) klady(N, nich, vuz ? .5 : fx, zb, 12);
+      if (P.opad === "promeni" && n > .3 && !vuz) { g.globalCompositeOperation = "screen"; [[.34, .5, 0], [.62, -.42, 2]].forEach(function (q) { var bx = W * q[0] - sx * 12 * u, by = H * .62, an = -Math.PI / 2 + Math.sin(t * .22 + q[2]) * q[1], d = H * .95, lg = g.createLinearGradient(bx, by, bx + Math.cos(an) * d, by + Math.sin(an) * d); lg.addColorStop(0, rg(P.lamp, .2 * kl(n, .3, .6))); lg.addColorStop(1, rg(P.lamp, 0)); g.fillStyle = lg; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(an - .06) * d, by + Math.sin(an - .06) * d); g.lineTo(bx + Math.cos(an + .06) * d, by + Math.sin(an + .06) * d); g.fill(); }); g.globalCompositeOperation = "source-over"; }
+      if (P.opad === "doshch" || P.opad === "snih") opady(t);
+      if (p) { klady(p, 1, fx, 1.1 + me.zsuv * .16, 46, 1); if (nich) { var d = temnyi(k + "-p"); if (d) klady(d, nich, fx, 1.1 + me.zsuv * .16, 46, 1); } }
+    }
     // Місяць у капелюсі: знак гри
     function misiats(M, n) {
       var mk = gl(kl(n, .55, 1)), mx = W * me.x - sx * 14 * u, my = H * (.8 - (.8 - me.y) * mk), r = M * .12, h = g.createRadialGradient(mx, my, r * .8, mx, my, r * 3.4); h.addColorStop(0, rg(P.hlo, .34)); h.addColorStop(1, rg(P.hlo, 0)); g.fillStyle = h; g.fillRect(mx - r * 4, my - r * 4, r * 8, r * 8); g.fillStyle = P.mis; kolo(mx, my, r); g.fillStyle = rg(P.pl, .5); [[-.4, .12, .17], [.34, .3, .24], [-.1, .62, .14], [.6, -.06, .1]].forEach(function (k) { kolo(mx + k[0] * r, my + k[1] * r, k[2] * r); });
@@ -89,7 +108,7 @@
     }
     function cykl(now) { id = requestAnimationFrame(cykl); if (now - ost < 30 || document.hidden) return; ost = now; me.kadr(now); }
     // клацнути по вікну: світло вмикається або гасне
-    me.klac = function (cx, cy) { if (P && P.foto) return false; var r = cv.getBoundingClientRect(), d = cv.width / r.width, x = (cx - r.left) * d, y = (cy - r.top) * d, bas = me.vul ? H * .035 : 0; for (var k = 2; k > 0; k--) for (var i = 0; i < L[k].length; i++) { var b = L[k][i], bx = b.x - sx * [10, 22, 40][k] * u, by = H - b.h + me.zsuv * [10, 26, 46][k] * u - bas; if (x < bx || x > bx + b.w || y < by) continue; for (var j = 0; j < b.v.length; j++) { var v = b.v[j]; if (x > bx + v[0] - 5 * u && x < bx + v[0] + b.kr * .5 + 5 * u && y > by + v[1] - 5 * u && y < by + v[1] + b.kr * .72 + 5 * u) { v[4] = (v[4] ? v[4] > 0 : v[2] < me.vikna) ? -1 : 1; return true; } } return false; } return false; };
+    me.klac = function (cx, cy) { if (!me.tema) return false; var r = cv.getBoundingClientRect(), d = cv.width / r.width, x = (cx - r.left) * d, y = (cy - r.top) * d, bas = me.vul ? H * .035 : 0; for (var k = 2; k > 0; k--) for (var i = 0; i < L[k].length; i++) { var b = L[k][i], bx = b.x - sx * [10, 22, 40][k] * u, by = H - b.h + me.zsuv * [10, 26, 46][k] * u - bas; if (x < bx || x > bx + b.w || y < by) continue; for (var j = 0; j < b.v.length; j++) { var v = b.v[j]; if (x > bx + v[0] - 5 * u && x < bx + v[0] + b.kr * .5 + 5 * u && y > by + v[1] - 5 * u && y < by + v[1] + b.kr * .72 + 5 * u) { v[4] = (v[4] ? v[4] > 0 : v[2] < me.vikna) ? -1 : 1; return true; } } return false; } return false; };
     me.do = function (n, v, ms) { if (tykho()) ms = 1; me.ruh = { t: performance.now(), ms: ms, n0: me.n, n1: n, v0: me.vikna, v1: v }; };
     me.start = function () { if (!id) { ost = 0; id = requestAnimationFrame(cykl); } }; me.stop = function () { cancelAnimationFrame(id); id = 0; };
   }
@@ -136,5 +155,5 @@
     var p = LIUDY[i], z = function (x) { return x.replace(/\{h\}/g, p.h); };
     return '<svg class="lu" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="--d:' + (i * .37).toFixed(2) + 's"><rect width="160" height="90" fill="' + p.b + '"/>' + p.f + '<g class="l-t"><g class="l-g">' + z(p.zad) + '</g><path d="M34 92c1-20 18-27 46-27s45 7 46 27z" fill="' + p.o + '"/><path d="M72 52h16v12c0 6-16 6-16 0z" fill="' + p.s + '"/><path d="M72 56c4 4 12 4 16 0v4c-4 5-12 5-16 0z" fill="#000" opacity=".12"/><g class="l-g"><ellipse cx="80" cy="40" rx="17" ry="20" fill="' + p.s + '"/><g class="l-o"><ellipse cx="73" cy="41" rx="3.400" ry="3.800" fill="#fff"/><ellipse cx="87" cy="41" rx="3.400" ry="3.800" fill="#fff"/><g class="l-z"><circle cx="73" cy="41.300" r="2.100" fill="#14102E"/><circle cx="87" cy="41.300" r="2.100" fill="#14102E"/></g></g><g class="l-s" stroke="#14102E" stroke-width="1.700" fill="none" stroke-linecap="round"><path d="M69.500 41.500c2 2.200 5 2.200 7 0M83.500 41.500c2 2.200 5 2.200 7 0"/></g><g class="l-b" stroke="' + p.h + '" stroke-width="2" stroke-linecap="round"><path d="M69 34.500c2-1.500 5-1.500 7 0M84 34.500c2-1.500 5-1.500 7 0" fill="none"/></g><path class="l-r" d="M74.500 50c3 3.500 8 3.500 11 0" fill="none" stroke="#8E3B3B" stroke-width="2" stroke-linecap="round"/>' + z(p.per) + "</g></g></svg>";
   }
-  window.MIASTO = { liudyna: liudyna, Scena: Scena, Zv: Zv, emblema: emblema, ART: ART, tykho: tykho };
+  window.MIASTO = { ob: ob, liudyna: liudyna, Scena: Scena, Zv: Zv, emblema: emblema, ART: ART, tykho: tykho };
 })();

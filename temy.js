@@ -10,6 +10,8 @@
     vechir: { uk: "Літній вечір", en: "Summer evening", dah: "misto", opad: "", sky: [["#2B3FD6", "#33249A", "#060925"], ["#6C7DF2", "#B2459A", "#131E6B"], ["#A9B6FF", "#FF8870", "#22339F"]], C: [["#5366F0", "#8A3A9E", "#16217A"], ["#2434B8", "#4B2488", "#0D1557"], ["#141F78", "#1F1258", "#060A30"]], w: ["#FFC93C", "#DAF767", "#FF8870"], off: "#8496FF", mis: "#F6FFD2", pl: "#CFE08A", hlo: "#DAF767", sun: "#FFC93C", khm: ["#FFFFFF", "#FFB59E", "#2A3AA8"], sil: "#04061C", avto: ["#FF5C8A", "#DAF767", "#FFC93C"], lamp: "#FFC93C", kap: ["#4A5BE8", "#FF5C8A"], vogn: "#FF5C8A" }
   };
   T.foto = Object.assign({}, T.vechir, { uk: "Своє фото", en: "Your photo", foto: true, mis: "#FFF9E8", pl: "#CFC9B8", hlo: "#FFFFFF" });
+  Object.keys(T).forEach(function (k) { T[k].k = k; });
+  window.BAZA = new URL(document.documentElement.dataset.b || "./", String(location.href || "http://x/").split(/[?#]/)[0]).href; // корінь сайту
   var KL = ["stare", "nuar", "neon", "zyma", "vechir"], R = document.documentElement, me = { T: T, KL: KL, t: "stare", foto: null, rozmir: 1, svoia: false };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   me.P = function () { return T[me.t]; };

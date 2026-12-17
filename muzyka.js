@@ -1,8 +1,8 @@
-/* МАФІЯ ОНЛАЙН: музика. Усі мелодії написані для цієї гри, тому їх можна пускати в ефір */
+/* МАФІЯ ОНЛАЙН: музика. Усі мелодії написано для цієї гри, тому їх можна пускати в ефір */
 (function () {
   "use strict";
   // L: довжина в секундах, після якої мелодія починається знову (хвіст відлунює поверх)
-  var M = { vals: 140.87, nich: 66.21, sud: 41.74 }, me = { on: true, v: .5, t: null }, duh = 1, tykh = 1, A = {}, tm = 0, bulo = false;
+  var M = { tema: 173.7, nich: 64 }, me = { on: true, v: .5, t: null }, duh = 1, tykh = 1, A = {}, tm = 0, bulo = false;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   if (ls("mafia-muz") === "0") me.on = false; var g = parseFloat(ls("mafia-muz-v")); if (g >= 0 && g <= 1) me.v = g;
   function nove(k) { var a = new Audio(BAZA + "muz/" + k + ".mp3"); a.preload = "auto"; a.volume = 0; a.cil = 0; return a; }
@@ -16,7 +16,7 @@
   // Головне: яка мелодія зараз потрібна (null: тиша)
   me.hrai = function (k, d) { me.t = k; if (d != null) duh = d; Object.keys(A).forEach(function (x) { if (x !== k) A[x].cil = 0; }); if (k && me.on) pusk(k); };
   me.akord = function (k) { if (!me.on) return; var a = nove(k); a.volume = me.v; var p = a.play(); if (p) p.catch(function () {}); };
-  me.perem = function () { me.on = !me.on; ls("mafia-muz", me.on ? "1" : "0"); var t = me.t; if (me.on) me.hrai(t || "vals"); else { Object.keys(A).forEach(function (x) { A[x].cil = 0; }); } dispatchEvent(new Event("muzyka")); };
+  me.perem = function () { me.on = !me.on; ls("mafia-muz", me.on ? "1" : "0"); var t = me.t; if (me.on) me.hrai(t || "tema"); else { Object.keys(A).forEach(function (x) { A[x].cil = 0; }); } dispatchEvent(new Event("muzyka")); };
   me.huch = function (v) { me.v = v; ls("mafia-muz-v", v); dispatchEvent(new Event("muzyka")); if (!tm && Object.keys(A).length) tm = setInterval(pryhl, 50); };
   // Поки говорить голос гри, музика відступає
   me.prytykh = function (t) { tykh = t ? .3 : 1; if (!tm && Object.keys(A).length) tm = setInterval(pryhl, 50); };

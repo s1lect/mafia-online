@@ -24,3 +24,11 @@
   me.hovoryt = function () { return !!(zaraz || cherha.length); };
   window.ZVUK = me;
 })();
+/* Поле для короткого тексту без <input>: деякі розширення браузера чіпляють до input своє віконце, і вся сторінка зависає */
+window.POLE = function (n, max, enter) {
+  "use strict"; try { n.contentEditable = "plaintext-only"; } catch (e) {} if (!n.isContentEditable) n.contentEditable = "true"; n.setAttribute("role", "textbox"); n.setAttribute("spellcheck", "false"); if (!n.hasAttribute("tabindex")) n.tabIndex = 0;
+  Object.defineProperty(n, "value", { get: function () { return (n.textContent || "").replace(/\s+/g, " "); }, set: function (v) { n.textContent = v; } });
+  n.addEventListener("beforeinput", function (e) { if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") { e.preventDefault(); if (enter) enter(); } else if (e.data && !e.isComposing && n.value.length - String(getSelection()).length + e.data.length > max) e.preventDefault(); });
+  n.addEventListener("paste", function (e) { e.preventDefault(); var t = (e.clipboardData.getData("text") || "").replace(/\s+/g, " ").slice(0, Math.max(0, max - n.value.length + String(getSelection()).length)), s = getSelection(); if (!s.rangeCount) return; var r = s.getRangeAt(0); r.deleteContents(); r.insertNode(document.createTextNode(t)); r.collapse(false); n.normalize(); n.dispatchEvent(new Event("input", { bubbles: true })); });
+  n.addEventListener("input", function () { if (!n.textContent.trim() && n.textContent !== " ") n.textContent = ""; if (n.value.length > max + 20) n.value = n.value.slice(0, max); }); return n;
+};

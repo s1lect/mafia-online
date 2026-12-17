@@ -63,3 +63,5 @@
 .lehko.zern::after { display: none; } .lehko .svt.d { display: none; } .lehko .lampa::after, .lehko .pla, .lehko .hs::after { animation: none; }
 .h-join .kodp { display: block; line-height: 3.2rem !important; overflow: hidden; white-space: nowrap; cursor: text; } [data-ph]:empty::before { content: attr(data-ph); pointer-events: none; } .h-join .kodp:empty::before { letter-spacing: 0; text-transform: none; font-weight: 500; }
 .kodp, .pole { -webkit-user-select: text; user-select: text; outline: 0; } .pole { display: block; overflow: hidden; white-space: nowrap; cursor: text; line-height: 1.5; } .pole:empty::before { color: var(--mute); font-weight: 500; } .cht .pole { flex: 1; min-width: 0; line-height: 2; }
+@media (max-width: 860px) { .tin { font-size: min(15.5vw, 17svh); filter: blur(1px); opacity: 1; } .hs-pl span { right: auto; left: 0; bottom: auto; top: 100%; } .hs-pl { margin-top: -1.6rem; } }
+@media (max-width: 860px) { .h-join .kodp:empty::before { font-size: .93rem; } .h-join .kodp, .h-join button { padding-inline: .1rem; } .vh-d .klv { padding-inline: .8rem; } }

@@ -371,7 +371,7 @@
   // ---------- Роль ----------
   function karta(znov) {
     var o = $(".dl"); if (o) o.remove(); var v = G.v, r = v.me.role, d = el("div", "dl kut"); d.tabIndex = -1; Zv.play("deal"); root.appendChild(d); d.setAttribute("role", "dialog"); d.setAttribute("aria-label", T.yourRole);
-    function vidkr() { d.innerHTML = "<p>" + T.yourRole + '</p><h2 aria-label="' + T.roli[r][0] + '">' + litery(T.roli[r][0]) + '</h2><p class="op">' + T.roli[r][1] + '</p><button class="btn ch" type="button" data-ok>' + (znov ? T.close : T.gotIt) + "</button>"; $("[data-ok]", d).onclick = function () { if (znov) return znyk(d); nadislaty({ t: "seen" }); d.innerHTML = '<p class="op">' + T.waitOthers + "</p>"; }; d.focus(); }
+    function vidkr() { d.innerHTML = '<img src="' + BAZA + "img/foto/rol-" + r + '.webp" alt=""><p>' + T.yourRole + '</p><h2 aria-label="' + T.roli[r][0] + '">' + litery(T.roli[r][0]) + '</h2><p class="op">' + T.roli[r][1] + '</p><button class="btn ch" type="button" data-ok>' + (znov ? T.close : T.gotIt) + "</button>"; $("[data-ok]", d).onclick = function () { if (znov) return znyk(d); nadislaty({ t: "seen" }); d.innerHTML = '<p class="op">' + T.waitOthers + "</p>"; }; d.focus(); }
     if (G.stream) { d.innerHTML = "<h2>" + T.strR + '</h2><button class="btn ch" type="button">' + T.strB + "</button>"; $("button", d).onclick = vidkr; } else vidkr();
   }
   // ---------- Кінець партії ----------

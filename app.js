@@ -17,13 +17,26 @@
     vikno('<h2>' + T.donT + "</h2><p>" + T.donP + "</p>" + (l ? '<div class="rw"><a class="btn" target="_blank" rel="noopener" href="' + esc(l) + '">' + T.donGo + "</a></div>" : "<p>" + T.donSoon + ' <a href="mailto:' + CFG.poshta + '">' + CFG.poshta + "</a></p>"));
   }
   function vikno(h, pislia) {
-    var v = el("div", "vk"), d = el("div", "", h + '<div class="rw"><button class="btn tem sm" type="button" data-x>' + T.close + "</button></div>"), p = document.activeElement; v.appendChild(d); d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); document.body.appendChild(v);
-    function zak() { v.remove(); document.removeEventListener("keydown", k); if (p && p.focus) p.focus(); if (pislia) pislia(); }
+    var v = el("div", "vk"), d = el("div", "", h + '<div class="rw"><button class="btn" type="button" data-x>' + T.close + "</button></div>"), p = document.activeElement; v.appendChild(d); d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); document.body.appendChild(v);
+    function zak() { if (v.classList.contains("ide")) return; znyk(v, 260); document.removeEventListener("keydown", k); if (p && p.focus) p.focus(); if (pislia) pislia(); }
     function k(e) { if (e.key === "Escape") zak(); if (e.key === "Tab") { var L = [].slice.call(d.querySelectorAll("a,button,input,select")), i = L.indexOf(document.activeElement); e.preventDefault(); L[(i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus(); } }
     v.addEventListener("click", function (e) { if (e.target === v || e.target.closest("[data-x]")) zak(); }); document.addEventListener("keydown", k); (d.querySelector("a.btn,button,select") || d).focus(); return { n: d, zak: zak };
   }
-  document.addEventListener("click", function (e) { if (e.target.closest("[data-donat]")) donat(); if (e.target.closest("[data-muz]")) MUZ.perem(); });
-  function muzKn() { [].forEach.call(document.querySelectorAll("[data-muz]"), function (b) { b.setAttribute("aria-pressed", MUZ.on); }); } addEventListener("muzyka", muzKn);
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-donat]")) donat(); if (e.target.closest("[data-zvuk]")) zvukVikno(); });
+  // Гучність: чотири повзунки й «вимкнути все»
+  function muzKn() { [].forEach.call(document.querySelectorAll("[data-zvuk]"), function (b) { b.classList.toggle("nema", HUCH.ni || !(HUCH.v.muz + HUCH.v.holos + HUCH.v.efekt)); }); } addEventListener("huchnist", muzKn);
+  function huchH() { return '<div class="huch">' + [["muz", T.muz], ["holos", T.zHolos], ["efekt", T.zEfekt]].concat(HUCH.ios ? [] : [["hravci", T.zHravci]]).map(function (x) { return '<label><span>' + x[1] + '</span><output></output><input type="range" min="0" max="100" step="1" data-h="' + x[0] + '"></label>'; }).join("") + '<button class="btn" type="button" data-ni></button></div>'; }
+  function huchP(n) {
+    var L = [].slice.call(n.querySelectorAll("[data-h]")), b = n.querySelector("[data-ni]");
+    function on() { L.forEach(function (i) { var v = HUCH.ni ? 0 : Math.round(HUCH.v[i.dataset.h] * 100); i.value = v; i.style.setProperty("--v", v + "%"); i.previousElementSibling.textContent = v ? v + "%" : T.vym; }); b.textContent = HUCH.ni ? T.zUv : T.zVym; b.setAttribute("aria-pressed", HUCH.ni); }
+    L.forEach(function (i) { i.oninput = function () { HUCH.set(i.dataset.h, i.value / 100); on(); };
+      i.onchange = function () { if (i.dataset.h === "efekt") ZVUK.hrai("dzvin", { v: .7 }); if (i.dataset.h === "holos" && !ZVUK.hovoryt()) ZVUK.skazhy(["vitannia"]); }; });
+    b.onclick = function () { HUCH.vymk(); if (HUCH.ni) ZVUK.movchy(); on(); }; on();
+  }
+  function zvukVikno() { var w = vikno("<h2>" + T.zvuk + "</h2>" + huchH(), function () { if (!G || !G.v || G.v.phase === "lobby") ZVUK.movchy(); }); huchP(w.n); }
+  function huchHr() { if (G) Object.keys(G.tiles || {}).forEach(function (k) { var t = G.tiles[k]; if (t.vid) t.vid.volume = Math.min(1, HUCH.g("hravci")); }); } addEventListener("huchnist", huchHr);
+  // Плавно прибрати екран
+  function znyk(n, ms) { if (!n || n.classList.contains("ide")) return; n.classList.add("ide"); setTimeout(function () { n.remove(); }, MIASTO.tykho() ? 0 : ms || 420); }
   // Яка музика пасує моменту. Коли люди говорять, вона замовкає
   function muzyka(f) { var N = f === "lobby" || f === "deal" ? ["tema", .4] : /^(sleep|night|n-)/.test(f) ? ["nich", .8] : f === "vote" ? ["nich", .55] : f === "over" ? ["tema", .35] : [null, 1]; if (G.mz !== N[0] + N[1]) { G.mz = N[0] + N[1]; MUZ.hrai(N[0], N[1]); } }
 
@@ -225,27 +238,27 @@
   }
   // Решта кнопок живе під «Ще», щоб не заважати грі
   function shche() {
-    var o = $(".shm"); if (o) { o.remove(); return; } var r = function (a, t, p) { return '<button type="button" data-a="' + a + '"' + (p != null ? ' aria-pressed="' + !!p + '"' : "") + "><span>" + t + "</span>" + (p != null ? "<em>" + (p ? T.uv : T.vym) + "</em>" : "") + "</button>"; }; o = el("div", "shm", (/^(talk|vote|verdict|dawn|last|over|lobby)$/.test(G.v ? G.v.phase : "") ? r("rea", T.rea) : "") + r("inv", T.invite) + r("muz", T.muz, MUZ.on) + r("snd", T.sound, Zv.v > 0) + r("str", T.stream, G.stream) + (G.s && !G.bot ? r("efir", T.efB) : "") + r("set", T.settings) + (document.fullscreenEnabled ? r("ful", T.full1) : "") + r("mov", T.mova) + r("out", T.leave)); $(".kim").appendChild(o); $("button", o).focus();
-    o.onclick = function (e) { var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a; o.remove(); vykon(a); if (/^(snd|muz)$/.test(a)) shche(); }; o.onkeydown = function (e) { if (e.key === "Escape") { o.remove(); $("[data-a=shche]").focus(); } };
+    var o = $(".shm"); if (o) { o.remove(); return; } var r = function (a, t, p) { return '<button type="button" data-a="' + a + '"' + (p != null ? ' aria-pressed="' + !!p + '"' : "") + "><span>" + t + "</span>" + (p != null ? "<em>" + (p ? T.uv : T.vym) + "</em>" : "") + "</button>"; }; o = el("div", "shm", (/^(talk|vote|verdict|dawn|last|over|lobby)$/.test(G.v ? G.v.phase : "") ? r("rea", T.rea) : "") + r("inv", T.invite) + r("snd", T.zvuk) + r("str", T.stream, G.stream) + (G.s && !G.bot ? r("efir", T.efB) : "") + r("set", T.settings) + (document.fullscreenEnabled ? r("ful", T.full1) : "") + r("mov", T.mova) + r("out", T.leave)); $(".kim").appendChild(o); $("button", o).focus();
+    o.onclick = function (e) { var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a; o.remove(); vykon(a); if (/^$/.test(a)) shche(); }; o.onkeydown = function (e) { if (e.key === "Escape") { o.remove(); $("[data-a=shche]").focus(); } };
     setTimeout(function () { document.addEventListener("pointerdown", function z(e) { if (o.contains(e.target)) return; document.removeEventListener("pointerdown", z); if (!e.target.closest("[data-a=shche]")) o.remove(); }); }, 0);
   }
   function vykon(a) {
       if (a === "rea") ST.reaktsii(); if (a === "inv") zaprosyty(); if (a === "mov") mova(lang === "en" ? "uk" : "en"); if (a === "efir") efirVikno();
-      if (a === "muz") { MUZ.perem(); dok(); } if (a === "snd") { Zv.vol(Zv.v ? 0 : .6); if (!Zv.v) ZVUK.movchy(); dok(); } if (a === "str") { G.stream = !G.stream; ls("mafia-stream", G.stream ? "1" : "0"); toast(T.stream + (G.stream ? " ✓" : " ✕")); onov(G.v, 1); }
+      if (a === "snd") zvukVikno(); if (a === "str") { G.stream = !G.stream; ls("mafia-stream", G.stream ? "1" : "0"); toast(T.stream + (G.stream ? " ✓" : " ✕")); onov(G.v, 1); }
       if (a === "ful") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(function () {});
       if (a === "role") karta(true); if (a === "set") prystroi(); if (a === "out") { var w = vikno("<h2>" + (G.s ? T.leaveHost : T.leaveQ) + '</h2><div class="rw"><button class="btn" type="button" data-go>' + T.leave + "</button></div>"); w.n.querySelector("[data-go]").onclick = function () { if (G.s && G.zs && !G.bot) peredaty(G.zs, true); if (G.kl) G.kl.send({ t: "bye" }); ls("mafia-stil-" + G.code, null); setTimeout(vyity, 600); }; }
   }
   // Посилання для трансляції й для глядачів
   function efirVikno() {
     var s = G.s; if (!s.efir) { s.efir = { ef: ZV.id(5), hl: ZV.id(5), kolir: "" }; zmina(); } var b = BAZA + (lang === "en" ? "en/" : "") + "?", ps = q.get("ps") ? "&ps=" + q.get("ps") : "", u1 = new URL(b + "efir=" + G.code + "." + s.efir.ef + ps, location.href).href, u2 = new URL(b + "hliad=" + G.code + "." + s.efir.hl + ps, location.href).href, n = dumka().n, ry = function (t, p, u, i) { return "<h3>" + t + "</h3><p>" + p + '</p><div class="ry"><input class="inp" readonly value="' + esc(u) + '" aria-label="' + t + '"><button class="btn sm" type="button" data-c="' + i + '">' + T.efC + "</button></div>"; };
-    var w = vikno("<h2>" + T.efB + "</h2><p>" + T.efP + "</p>" + ry(T.ef1, T.ef1p, u1, 0) + ry(T.ef2, T.ef2p, u2, 1) + '<label class="ry kl2"><span>' + T.efK + '</span><input type="color" value="' + (s.efir.kolir || "#b3202b") + '"></label><p>' + f(T.efN, { n: n }) + '</p><button class="btn tem sm" type="button" data-ze>' + T.efZ + "</button>");
+    var w = vikno("<h2>" + T.efB + "</h2><p>" + T.efP + "</p>" + ry(T.ef1, T.ef1p, u1, 0) + ry(T.ef2, T.ef2p, u2, 1) + '<label class="ry kl2"><span>' + T.efK + '</span><input type="color" value="' + (s.efir.kolir || "#b3202b") + '"></label><p>' + f(T.efN, { n: n }) + '</p><button class="btn" type="button" data-ze>' + T.efZ + "</button>");
     w.n.addEventListener("click", function (e) { var c = e.target.dataset.c; if (c != null) { var u = [u1, u2][c]; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast(T.copied); }, function () { w.n.querySelectorAll("input")[c].select(); }); } if ("ze" in e.target.dataset) { s.efir = null; Object.keys(G.hli).forEach(function (k) { if (G.hli[k].r !== "k") { delete G.hli[k]; G.hub.kick(k); } }); zmina(); w.zak(); } }); w.n.querySelector("[type=color]").onchange = function () { s.efir.kolir = /^#[0-9a-f]{6}$/i.test(this.value) ? this.value : ""; zmina(); };
   }
   function prystroi() {
     G.md.devices().then(function (L) {
       var o = function (kd, t) { var z = t.getSettings ? t.getSettings().deviceId : ""; return L.filter(function (d) { return d.kind === kd && d.deviceId; }).map(function (d, i) { return '<option value="' + esc(d.deviceId) + '"' + (d.deviceId === z ? " selected" : "") + ">" + esc(d.label || i + 1) + "</option>"; }).join(""); };
-      var w = vikno("<h2>" + T.settings + '</h2><label class="fld">' + T.camera + '<select class="inp" data-v>' + o("videoinput", G.md.v) + '</select></label><label class="fld">' + T.micro + '<select class="inp" data-m>' + o("audioinput", G.md.a) + '</select></label><label class="fld">' + T.sound + '<input type="range" min="0" max="100" value="' + Zv.v * 100 + '"></label><label class="fld">' + T.muz + '<input type="range" min="0" max="100" data-mz value="' + MUZ.v * 100 + '"></label>'); w.n.querySelector("[data-mz]").oninput = function () { MUZ.huch(this.value / 100); };
-      w.n.querySelector("[data-v]").onchange = function () { G.md.on("video", this.value).then(stanKam); }; w.n.querySelector("[data-m]").onchange = function () { G.md.on("audio", this.value).then(function () { G.micOn = true; stanKam(); }); }; w.n.querySelector("[type=range]").oninput = function () { Zv.vol(this.value / 100); dok(); };
+      var w = vikno("<h2>" + T.settings + '</h2><label class="fld">' + T.camera + '<select class="inp" data-v>' + o("videoinput", G.md.v) + '</select></label><label class="fld">' + T.micro + '<select class="inp" data-m>' + o("audioinput", G.md.a) + '</select></label>' + huchH()); huchP(w.n);
+      w.n.querySelector("[data-v]").onchange = function () { G.md.on("video", this.value).then(stanKam); }; w.n.querySelector("[data-m]").onchange = function () { G.md.on("audio", this.value).then(function () { G.micOn = true; stanKam(); }); };
     });
   }
   function potik(peer, s) { if (s) G.streams[peer] = s; else delete G.streams[peer]; if (G.v) plytky(); }
@@ -258,12 +271,12 @@
     var taino = tajemno(v); L = L.concat(v.players.map(function (p) { return taino && v.ev.out === p.id ? Object.assign({}, p, { alive: true, role: v.isHost || v.ghost ? p.role : null }) : p; }));
     L.forEach(function (p) {
       jem[p.id] = 1; var t = G.tiles[p.id], ya = p.id === my || p.peer === G.peer.id;
-      if (!t) { t = G.tiles[p.id] = el("div", "pl", '<b class="nom"></b><video playsinline autoplay></video><div class="ai"></div><div class="nm"><i></i><span></span><small></small></div>'); t.dataset.id = p.id; t.vid = $("video", t); t.vid.muted = true; t.onclick = function () { klats(p.id); }; t.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); klats(p.id); } }; sit.appendChild(t); }
+      if (!t) { t = G.tiles[p.id] = el("div", "pl", '<b class="nom"></b><video playsinline autoplay></video><div class="ai"></div><div class="nm"><i></i><span></span><small></small></div>'); t.dataset.id = p.id; t.vid = $("video", t); t.vid.muted = true; t.vid.volume = Math.min(1, HUCH.g("hravci")); t.onclick = function () { klats(p.id); }; t.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); klats(p.id); } }; sit.appendChild(t); }
       t.p = p; var s = ya ? G.md.stream : G.streams[p.peer];
       if (ya) { if (t.tr !== G.md.v) { t.tr = G.md.v; t.vid.srcObject = new MediaStream([G.md.v]); hrai(t.vid); } } else if (t.s !== s) { t.s = s; t.vid.srcObject = s || null; if (s) hrai(t.vid); }
       var m = ya || !s || !!G.bot || !p.talk || !p.mic || !!G.tysha; if (t.vid.muted !== m) { t.vid.muted = m; if (!m) hrai(t.vid); }
       var camOk = (ya ? G.md.cam : p.cam) && (ya || (s && p.on)), can = act && act.k.indexOf(p.id) >= 0 && !zakryto(act), so = act && (G.so === p.id && G.soS === v.step ? p.id : act.soft) === p.id && !(act.done && act.done === p.id), ok = act && act.done === p.id, vede = p.host || p.vede;
-      t.className = "pl" + (camOk ? " v" : "") + (ya ? " ya" : "") + (p.host ? " hst0" : "") + (p.alive ? "" : " dead") + (can ? " can" : act && !ok && !p.host ? " ne" : "") + (so && can ? " so" : "") + (ok ? " ok" : "") + (v.vyst && v.vyst.indexOf(p.id) >= 0 ? " vst" : "") + ((v.phase === "talk" || v.phase === "last") && v.speaker === p.id ? " slo" : "");
+      var nv = t.classList.contains("nov"); t.className = "pl" + (nv ? " nov" : "") + (camOk ? " v" : "") + (ya ? " ya" : "") + (p.host ? " hst0" : "") + (p.alive ? "" : " dead") + (can ? " can" : act && !ok && !p.host ? " ne" : "") + (so && can ? " so" : "") + (ok ? " ok" : "") + (v.vyst && v.vyst.indexOf(p.id) >= 0 ? " vst" : "") + ((v.phase === "talk" || v.phase === "last") && v.speaker === p.id ? " slo" : "");
       ST.zamerzly(t, nichV && !v.isHost && !ya && !G.bot);
       if (can) { t.tabIndex = 0; t.setAttribute("role", "button"); t.setAttribute("aria-label", T.confirm + ": " + p.name); } else { t.removeAttribute("tabindex"); t.removeAttribute("role"); t.removeAttribute("aria-label"); }
       // підпис: номер, ім'я, а праворуч стан або роль
@@ -297,7 +310,7 @@
   // Рівна сітка: усі віконця однакові
   function rozklad() {
     var sit = $(".sit"); if (!sit || !G.por) return; var W = sit.clientWidth, H = sit.clientHeight; if (!W || !H) return; var P = ST.sitka(G.por, W, H);
-    Object.keys(P).forEach(function (k) { var t = G.tiles[k], p = P[k]; if (!t) return; t.pos = p; t.style.transform = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)"; t.style.width = p[2].toFixed(1) + "px"; t.style.height = p[3].toFixed(1) + "px"; t.style.setProperty("--w", p[2].toFixed(0) + "px"); });
+    Object.keys(P).forEach(function (k) { var t = G.tiles[k], p = P[k]; if (!t) return; if (!t.pos) { t.classList.add("nov"); t.style.transition = "none"; requestAnimationFrame(function () { requestAnimationFrame(function () { t.style.transition = ""; }); }); } t.pos = p; t.style.transform = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)"; t.style.width = p[2].toFixed(1) + "px"; t.style.height = p[3].toFixed(1) + "px"; t.style.setProperty("--w", p[2].toFixed(0) + "px"); });
   }
   function rivni() { if (!G || !G.v || !$(".sit")) return; var L = G.mesh.levels(); Object.keys(G.tiles).forEach(function (k) { var t = G.tiles[k]; if (t.p) var l = t.p.talk && t.p.mic ? L[t.p.peer] || 0 : 0; t.classList.toggle("hov", l > 9); }); }
   function zakryto(a) { return (a.t === "cop" || a.t === "don" || a.t === "zhur") && !!a.done; }
@@ -342,7 +355,7 @@
   }
   function oholos(h, p, ms) { setTimeout(function () { var s = $(".stil"); if (!s) return; var o = $(".zvs"); if (o) o.remove(); var z = el("div", "zvs", "<div><h2>" + h + "</h2>" + (p ? "<p>" + p + "</p>" : "") + "</div>"); z.setAttribute("role", "status"); s.appendChild(z); setTimeout(function () { z.remove(); }, 3800); }, ms || 0); }
   function podii(v, st, znovu) {
-    var dl = $(".dl"), fin = $(".fin"); if (dl && v.phase !== "deal") dl.remove(); if (fin && v.phase !== "over") fin.remove(); if (v.phase === "deal" && v.me && !znovu) karta(false); if (v.phase === "over") finish(v, znovu); if (znovu || st.phase === v.phase && v.phase !== "vote" && v.phase !== "talk") { if (tajemno(v)) { G.vidkr = v.step; plytky(); } return; }
+    var dl = $(".dl"), fin = $(".fin"); if (dl && v.phase !== "deal") znyk(dl); if (fin && v.phase !== "over") znyk(fin); if (v.phase === "deal" && v.me && !znovu) karta(false); if (v.phase === "over") finish(v, znovu); if (znovu || st.phase === v.phase && v.phase !== "vote" && v.phase !== "talk") { if (tajemno(v)) { G.vidkr = v.step; plytky(); } return; }
     var r = function (id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return p && p.role && !p.alive && v.set.reveal ? f(T.wasRole, { r: T.roli[p.role][0] }) : ""; };
     if (v.phase === "deal") { ST.chatStart(); ZVUK.zavant(["zheton", "dzvin"]); }
     if (v.phase === "dawn" && v.ev) { if (v.ev.killed) { oholos(esc(v.ev.killed2 ? f(T.killed2, { n: imia(v.ev.killed), m: imia(v.ev.killed2) }) : f(T.killed, { n: imia(v.ev.killed) })), v.ev.killed2 ? "" : r(v.ev.killed), 3400); setTimeout(function () { ZVUK.hrai("dzvin", { v: .7 }); }, 3400); } else oholos(T.quiet, T.quietT, 3400); }
@@ -353,10 +366,12 @@
     if (v.phase === "verdict" && v.ev) { if (v.ev.out) { oholos(T.outV + " " + esc(imia(v.ev.out)), r(v.ev.out)); ZVUK.hrai("dzvin", { v: .7 }); } else oholos(v.ev.novo ? T.novo : T.noneV, v.ev.novo ? T.novoT : T.noneVT); } }
     if (v.phase === "talk" && v.me && v.speaker === v.me.id) Zv.play("eyes");
   }
+  // Слово, що підіймається літера за літерою
+  function litery(t) { var i = 0; return t.split(" ").map(function (w) { return '<span class="lt" aria-hidden="true">' + [].map.call(w, function (c) { return '<i style="--i:' + i++ + '">' + c + "</i>"; }).join("") + "</span>"; }).join(" "); }
   // ---------- Роль ----------
   function karta(znov) {
     var o = $(".dl"); if (o) o.remove(); var v = G.v, r = v.me.role, d = el("div", "dl kut"); d.tabIndex = -1; Zv.play("deal"); root.appendChild(d); d.setAttribute("role", "dialog"); d.setAttribute("aria-label", T.yourRole);
-    function vidkr() { d.innerHTML = "<p>" + T.yourRole + '</p><h2>' + T.roli[r][0] + '</h2><p class="op">' + T.roli[r][1] + '</p><button class="btn ch" type="button" data-ok>' + (znov ? T.close : T.gotIt) + "</button>"; $("[data-ok]", d).onclick = function () { if (znov) return d.remove(); nadislaty({ t: "seen" }); d.innerHTML = '<p class="op">' + T.waitOthers + "</p>"; }; d.focus(); }
+    function vidkr() { d.innerHTML = "<p>" + T.yourRole + '</p><h2 aria-label="' + T.roli[r][0] + '">' + litery(T.roli[r][0]) + '</h2><p class="op">' + T.roli[r][1] + '</p><button class="btn ch" type="button" data-ok>' + (znov ? T.close : T.gotIt) + "</button>"; $("[data-ok]", d).onclick = function () { if (znov) return znyk(d); nadislaty({ t: "seen" }); d.innerHTML = '<p class="op">' + T.waitOthers + "</p>"; }; d.focus(); }
     if (G.stream) { d.innerHTML = "<h2>" + T.strR + '</h2><button class="btn ch" type="button">' + T.strB + "</button>"; $("button", d).onclick = vidkr; } else vidkr();
   }
   // ---------- Кінець партії ----------

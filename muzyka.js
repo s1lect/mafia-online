@@ -1,27 +1,27 @@
 /* МАФІЯ ОНЛАЙН: музика. Усі мелодії написано для цієї гри, тому їх можна пускати в ефір */
 (function () {
   "use strict";
-  // L: довжина в секундах, після якої мелодія починається знову (хвіст відлунює поверх)
-  var M = { tema: 173.7, nich: 64 }, me = { on: true, v: .5, t: null }, duh = 1, tykh = 1, A = {}, tm = 0, bulo = false;
-  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  if (ls("mafia-muz") === "0") me.on = false; var g = parseFloat(ls("mafia-muz-v")); if (g >= 0 && g <= 1) me.v = g;
-  function nove(k) { var a = new Audio(BAZA + "muz/" + k + ".mp3"); a.preload = "auto"; a.volume = 0; a.cil = 0; return a; }
-  function pryhl() { // плавно ведемо гучність кожної доріжки до її цілі
-    var je = false; Object.keys(A).forEach(function (k) { var T = A[k]; T.v += (T.cil - T.v) * .07; if (Math.abs(T.cil - T.v) < .004) T.v = T.cil; else je = true; T.L.forEach(function (a) { a.volume = Math.max(0, Math.min(1, T.v * me.v * duh * tykh)); }); if (!T.cil && !T.v) { T.L.forEach(function (a) { a.pause(); }); clearTimeout(T.kolo); delete A[k]; } }); if (!je && !Object.keys(A).length) { clearInterval(tm); tm = 0; }
+  // Довжина в секундах, після якої мелодія починається знову (хвіст відлунює поверх)
+  var M = { tema: 173.7, nich: 64 }, Zv = MIASTO.Zv, me = { t: null, d: 1 }, A = {}, tykh = 1, fon = 1;
+  function je() { return HUCH.g("muz") > 0; }
+  function ac() { var a = ZVUK.ac(); if (a && !a.muzs) { a.muzs = 1; a.addEventListener("statechange", function () { if (a.state === "running") onov(); }); } return a; }
+  function kanal(k) { // одна копія мелодії: <audio> → свій регулятор → повзунок «Музика»
+    var a = new Audio(BAZA + "muz/" + k + ".mp3"); a.preload = "auto"; var s = Zv.ac.createMediaElementSource(a); return { a: a, s: s };
   }
+  function vedy(T, v, t) { var g = T.g.gain, n = Zv.ac.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(v, n, t); }
   function pusk(k) {
-    var T = A[k]; if (T) { T.cil = 1; } else { T = A[k] = { L: [], v: 0, cil: 1 }; (function kolo() { if (A[k] !== T) return; var a = nove(k); T.L.push(a); if (T.L.length > 2) T.L.shift(); var p = a.play(); if (p) p.then(function () { bulo = true; T.kolo = setTimeout(kolo, Math.max(1000, (M[k] - a.currentTime) * 1000)); }, function () { delete A[k]; }); })(); }
-    if (!tm) tm = setInterval(pryhl, 50);
+    var T = A[k]; if (!T) { T = A[k] = { g: Zv.ac.createGain(), L: [] }; T.g.gain.value = 0; T.g.connect(Zv.k.muz); (function kolo() { if (A[k] !== T) return; var c = kanal(k); c.s.connect(T.g); T.L.push(c); if (T.L.length > 2) T.L.shift().s.disconnect(); var p = c.a.play(); if (p) p.then(function () { T.kolo = setTimeout(kolo, Math.max(1000, (M[k] - c.a.currentTime) * 1000)); }, function () { if (A[k] === T) delete A[k]; }); })(); }
+    clearTimeout(T.kin); T.kin = 0; vedy(T, me.d * tykh * fon, 1.1);
   }
+  function styk(k) { var T = A[k]; if (!T || T.kin) return; vedy(T, 0, .7); T.kin = setTimeout(function () { clearTimeout(T.kolo); T.L.forEach(function (c) { c.a.pause(); c.s.disconnect(); }); T.g.disconnect(); if (A[k] === T) delete A[k]; }, 3600); }
+  function onov() { var a = ac(); if (!a || a.state !== "running") return; Object.keys(A).forEach(function (x) { if (x !== me.t || !je()) styk(x); }); if (me.t && je()) pusk(me.t); }
   // Головне: яка мелодія зараз потрібна (null: тиша)
-  me.hrai = function (k, d) { me.t = k; if (d != null) duh = d; Object.keys(A).forEach(function (x) { if (x !== k) A[x].cil = 0; }); if (k && me.on) pusk(k); };
-  me.akord = function (k) { if (!me.on) return; var a = nove(k); a.volume = me.v; var p = a.play(); if (p) p.catch(function () {}); };
-  me.perem = function () { me.on = !me.on; ls("mafia-muz", me.on ? "1" : "0"); var t = me.t; if (me.on) me.hrai(t || "tema"); else { Object.keys(A).forEach(function (x) { A[x].cil = 0; }); } dispatchEvent(new Event("muzyka")); };
-  me.huch = function (v) { me.v = v; ls("mafia-muz-v", v); dispatchEvent(new Event("muzyka")); if (!tm && Object.keys(A).length) tm = setInterval(pryhl, 50); };
+  me.hrai = function (k, d) { me.t = k; if (d != null) me.d = d; onov(); };
+  me.akord = function (k) { var a = ac(); if (!a || a.state !== "running" || !je()) return; var c = kanal(k); c.s.connect(Zv.k.muz); var p = c.a.play(); if (p) p.catch(function () {}); };
   // Поки говорить голос гри, музика відступає
-  me.prytykh = function (t) { tykh = t ? .3 : 1; if (!tm && Object.keys(A).length) tm = setInterval(pryhl, 50); };
-  me.hraie = function () { return me.on && bulo && !!me.t; };
-  // Браузер дозволяє звук лише після першого дотику
-  function dotyk() { if (me.on && me.t && !A[me.t]) { pusk(me.t); setTimeout(function () { dispatchEvent(new Event("muzyka")); }, 400); } } ["pointerup", "keydown"].forEach(function (e) { addEventListener(e, dotyk, true); });
+  me.prytykh = function (t) { tykh = t ? .3 : 1; onov(); };
+  // Пішли на іншу вкладку: поза грою музика замовкає
+  document.addEventListener("visibilitychange", function () { var h = document.getElementById("home"); fon = document.hidden && h && !h.hidden ? 0 : 1; onov(); });
+  addEventListener("huchnist", onov);
   window.MUZ = me;
 })();

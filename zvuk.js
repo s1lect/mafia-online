@@ -6,18 +6,19 @@
   // Будити звук можна лише після дотику людини
   function dotyk() { var a = ac(); if (a && a.state === "suspended") a.resume().catch(function () {}); } ["pointerdown", "pointerup", "keydown"].forEach(function (e) { addEventListener(e, dotyk, true); });
   function bufer(k) { return B[k] = B[k] || fetch(BAZA + "zvuk/" + k + ".mp3").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return ac().decodeAudioData(b); }).catch(function () { B[k] = null; return null; }); }
+  me.ac = ac;
   me.zavant = function (L) { if (ac()) L.forEach(bufer); };
   // o: v гучність, r швидкість, kolo повтор. Повертає { stop }
   me.hrai = function (k, o) {
-    o = o || {}; var h = { stop: function (d) { h.kin = 1; if (!h.s) return; var a = Zv.ac; h.g.gain.cancelScheduledValues(a.currentTime); h.g.gain.setTargetAtTime(0, a.currentTime, (d || .2) / 3); try { h.s.stop(a.currentTime + (d || .2) + .1); } catch (e) {} }, vol: function (v) { if (h.g) h.g.gain.setTargetAtTime(v, Zv.ac.currentTime, .3); } };
-    if (!ac() || !Zv.v || Zv.ac.state !== "running") { h.ni = 1; return h; }
-    bufer(k).then(function (b) { if (!b || h.kin) return; var a = Zv.ac, s = h.s = a.createBufferSource(), g = h.g = a.createGain(); s.buffer = b; s.loop = !!o.kolo; s.playbackRate.value = o.r || 1; g.gain.value = o.v == null ? .8 : o.v; s.connect(g); if (o.p && a.createStereoPanner) { var pn = a.createStereoPanner(); pn.pan.value = o.p; g.connect(pn); pn.connect(Zv.g); } else g.connect(Zv.g); s.start(); if (o.kin) s.onended = o.kin; });
+    o = o || {}; var kn = o.h ? "holos" : "efekt", h = { stop: function (d) { h.kin = 1; if (!h.s) return; var a = Zv.ac; h.g.gain.cancelScheduledValues(a.currentTime); h.g.gain.setTargetAtTime(0, a.currentTime, (d || .2) / 3); try { h.s.stop(a.currentTime + (d || .2) + .1); } catch (e) {} }, vol: function (v) { if (h.g) h.g.gain.setTargetAtTime(v, Zv.ac.currentTime, .3); } };
+    if (!ac() || !HUCH.g(kn) || Zv.ac.state !== "running") { h.ni = 1; return h; }
+    bufer(k).then(function (b) { if (!b || h.kin) return; var a = Zv.ac, s = h.s = a.createBufferSource(), g = h.g = a.createGain(); s.buffer = b; s.loop = !!o.kolo; s.playbackRate.value = o.r || 1; g.gain.value = o.v == null ? .8 : o.v; s.connect(g); if (o.p && a.createStereoPanner) { var pn = a.createStereoPanner(); pn.pan.value = o.p; g.connect(pn); pn.connect(Zv.k[kn]); } else g.connect(Zv.k[kn]); s.start(); if (o.kin) s.onended = o.kin; });
     return h;
   };
   // ---------- Голос ведучого ----------
   function dali() {
     zaraz = null; clearTimeout(tm); if (!cherha.length) { if (me.kinets) me.kinets(); return; } var x = cherha.shift(); if (typeof x === "number") { tm = setTimeout(dali, x); return; }
-    var m = document.documentElement.lang === "en" ? "en" : "uk"; zaraz = me.hrai(m + "/" + x, { v: 1.5, kin: dali }); if (zaraz.ni) { zaraz = null; cherha = []; if (me.kinets) me.kinets(); return; } bufer(m + "/" + x).then(function (b) { if (!b) dali(); });
+    var m = document.documentElement.lang === "en" ? "en" : "uk"; zaraz = me.hrai(m + "/" + x, { v: 1, h: 1, kin: dali }); if (zaraz.ni) { zaraz = null; cherha = []; if (me.kinets) me.kinets(); return; } bufer(m + "/" + x).then(function (b) { if (!b) dali(); });
   }
   me.skazhy = function (L, zatr) { me.movchy(); cherha = (zatr ? [zatr] : []).concat(L); var m = document.documentElement.lang === "en" ? "en" : "uk"; if (ac()) L.forEach(function (x) { if (typeof x === "string") bufer(m + "/" + x); }); dali(); };
   me.movchy = function () { cherha = []; clearTimeout(tm); if (zaraz) { if (zaraz.s) zaraz.s.onended = null; zaraz.stop(.1); zaraz = null; } };

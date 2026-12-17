@@ -42,7 +42,7 @@
   function golovna() {
     if (q.get("efir") || q.get("hliad")) { home.hidden = true; skrypt("efir", function () { window.EFIR(root, lang); }); return; }
     if (q.get("bot")) { home.hidden = true; document.title = T.probT; var sb = document.createElement("script"); sb.src = BAZA + "boty.js?v=" + (document.documentElement.dataset.v || ""); sb.onload = probna; document.body.appendChild(sb); return; }
-    hScena = KLUB(home, T, { nova: function () { pered(ZV.kod(), true); }, vhid: function (c) { pered(c, false); } }); lichy(); if (!q.get("r")) MUZ.hrai("vals", 1); muzKn(); if (q.get("nova")) { pered(ZV.kod(), true); return; }
+    hScena = window.__K = KLUB(home, T, { nova: function () { pered(ZV.kod(), true); }, vhid: function (c) { pered(c, false); } }); lichy(); if (!q.get("r")) MUZ.hrai("vals", 1); muzKn(); if (q.get("nova")) { pered(ZV.kod(), true); return; }
     VYHLIAD(home.querySelector(".vygl .vyh"), T);
     var r = chyst(q.get("r")); if (r.length === 6) {
       // стіл цієї кімнати збережено тут: отже, ведучий повернувся. Якщо він уже відкритий у сусідній вкладці, ця вкладка заходить як гравець

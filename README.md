@@ -20,6 +20,8 @@
 
 Сайт відкривається на https://mafia-game.online/. Домен записано у файлі `CNAME` і в адресі `B` на початку `_build.js`.
 
+Фото для головної: `img/foto/hid-1…4.webp` і `img/foto/rol-<роль>.webp`. Поклали файл, зібрали сайт, і фото саме стає у своє місце.
+
 Музика: `muz/`, написана для цієї гри. Інструменти: MuseScore General (MIT), FluidR3 GM (MIT).
 
-Шрифти: Prata, Onest (ліцензія SIL OFL). З'єднання: PeerJS (MIT).
+Шрифти: Noto Serif Display, Onest (ліцензія SIL OFL). З'єднання: PeerJS (MIT).

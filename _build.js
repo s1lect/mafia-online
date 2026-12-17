@@ -12,6 +12,8 @@ for(const l of ['uk','en']){const T=TXT[l],en=l==='en',u=en?B+'en/':B,r=en?'../'
 const ds=en?'Play Mafia online with friends on webcam. Free, in your browser: random roles, a voice host and simple rules.':'Грайте в мафію онлайн з друзями й вебкамерами. Безкоштовно, просто в браузері: випадкові ролі, голос ведучого й прості правила.';
 const ld={"@context":"https://schema.org","@type":"WebApplication",name:en?'Mafia online':'Мафія онлайн',url:u,description:ds,applicationCategory:'GameApplication',operatingSystem:'Any',inLanguage:l,isAccessibleForFree:true,offers:{"@type":"Offer",price:"0",priceCurrency:"UAH"},publisher:{"@type":"Organization",name:'Молодіжний простір «Повір у себе»',url:SITE}};
 const ex=en?'The city wakes up. The mafia came for a victim, but the doctor was there. Everyone is alive!':'Місто прокидається. Уночі мафія прийшла по свою жертву, але лікар був поруч. Усі живі!';
+// Місця для фото: покладіть файл img/foto/<назва>.webp, і збірка поставить його замість світла на темному тлі
+const JE=k=>fs.existsSync(D+'/img/foto/'+k+'.webp'),FT=(k,c)=>JE(k)?`<img class="foto" src="${r}img/foto/${k}.webp" alt="" loading="lazy" decoding="async">`:`<div class="foto foto-${c}" data-foto="${k}"></div>`,RP=['maf','don','cop','doc','cat','man','adv','zhur','civ'];
 const h=`<!doctype html>
 <html lang="${l}" data-b="${r||'./'}" data-v="${V}">
 <head>
@@ -25,17 +27,23 @@ const h=`<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <link rel="apple-touch-icon" href="${r}img/ikona-180.png"><link rel="icon" href="${r}img/ikona-48.png" sizes="48x48">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<link rel="preload" href="${r}fonts/prata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${r}fonts/noto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}style.css?v=${V}">
 </head>
 <body>
-<div id="home"><img class="don" src="${r}img/don.webp" alt="${en?'A man in a hat looks down from the dark':'Чоловік у капелюсі дивиться з темряви'}" width="1200" height="926" fetchpriority="high">
-<nav class="h-top"><a href="${en?'rules/':'pravyla/'}">${T.pravyla}</a><button type="button" data-donat>${T.donate}</button><button type="button" data-muz aria-pressed="true">${T.muz}</button><a href="${en?'../':'en/'}" hreflang="${en?'uk':'en'}">${en?'УКР':'EN'}</a></nav>
-<main><h1>${T.h1}</h1><p class="lead">${T.lead}</p><div class="vh-d"><button class="btn ch" type="button" data-new>${T.create}</button><form class="h-join" novalidate><span class="kodp" autocapitalize="characters" data-ph="${T.codePh}" aria-label="${T.codePh}"></span><button type="submit">${T.join}</button></form></div><p class="h-err" role="alert"></p></main>
-<footer class="pid">${T.by}. ${T.by2} <a href="pryvatnist.html">${T.pryv}</a></footer>
+<div id="home">
+<section class="af"><div class="af-m"><img class="don" src="${r}img/don.webp" alt="${en?'A man in a hat looks down from the dark':'Чоловік у капелюсі дивиться з темряви'}" width="1200" height="926" fetchpriority="high"></div><div class="kut af-k" aria-hidden="true"></div>
+<header class="h-top"><a class="lgt" href="${SITE}" target="_blank" rel="noopener" aria-label="${T.by2}">${PROST}<span>${en?'Believe in Yourself':'Повір у себе'}</span></a><nav><a href="${en?'rules/':'pravyla/'}">${T.pravyla}</a><button type="button" data-donat>${T.donate}</button><button type="button" data-muz aria-pressed="true">${T.muz}</button><a href="${en?'../':'en/'}" hreflang="${en?'uk':'en'}">${en?'УКР':'EN'}</a></nav></header>
+<div class="af-n"><h1 aria-label="${T.h1}">${[...T.h1.toUpperCase()].map((c,i)=>`<span aria-hidden="true"><i style="--i:${i}">${c}</i></span>`).join('')}</h1>
+<div class="af-d"><p class="lead">${T.lead}</p><div class="vh-d"><button class="btn ch" type="button" data-new>${T.create}</button><form class="h-join" novalidate><span class="kodp" autocapitalize="characters" data-ph="${T.codePh}" aria-label="${T.codePh}"></span><button type="submit">${T.join}</button></form></div><p class="h-err" role="alert"></p></div></div></section>
+<section class="hd">${T.hid.map((x,i)=>`<article class="hd-k"><div class="hd-v">${FT('hid-'+(i+1),'s'+(i+1))}<div class="hd-t"><h2>${x[0]}</h2><p>${x[1]}</p></div></div></article>`).join('')}</section>
+<section class="rl"><h2 class="rl-h poj">${T.roT}</h2><div class="rl-g"><div class="r-k" aria-hidden="true"><div class="r-v">${RP.map(x=>`<figure>${FT('rol-'+x,'l')}${JE('rol-'+x)?'':`<span>${[...T.roli[x][0].replace(/^The /,'')][0]}</span>`}</figure>`).join('')}</div><div class="kut"></div></div><div class="r-l">${RP.map(x=>{const q=T.ro[x];return `<article class="r-o b-${q[0]}"><p class="r-b">${T.bik[q[0]]}</p><h3>${T.roli[x][0]}</h3><p class="r-h">${q[1]}</p><dl><dt>${T.roN[0]}</dt><dd>${q[2]}</dd><dt>${T.roN[1]}</dt><dd>${q[3]}</dd></dl></article>`}).join('')}</div></div></section>
+<section class="fk"><p class="poj">${T.fakt}</p></section>
+<section class="kn2"><div class="kut" aria-hidden="true"></div><h2 class="poj">${T.finT}</h2><div class="rw"><button class="btn ch" type="button" data-new>${T.create}</button><a class="btn" href="?bot=gravets&amp;nav=1">${T.sprob}</a></div></section>
+<footer class="pid"><a href="${SITE}" target="_blank" rel="noopener"><img src="${r}img/lohotyp.webp" alt="${T.by2}" width="560" height="560" loading="lazy"></a><div><p class="p-v">${T.by}</p><p>${T.by2}</p></div><nav><a href="${en?'rules/':'pravyla/'}">${T.pravyla}</a><button type="button" data-donat>${T.donate}</button><a href="${SITE}" target="_blank" rel="noopener">${T.toSpace}</a><a href="pryvatnist.html">${T.pryv}</a></nav></footer>
 </div>
 <div id="app"></div>
-<script src="${r}nalasht.js?v=${V}"></script><script src="${r}peerjs.min.js"></script><script src="${r}hra.js?v=${V}"></script><script src="${r}teksty.js?v=${V}"></script><script src="${r}slova.js?v=${V}"></script><script src="${r}zvuky.js?v=${V}"></script><script src="${r}zvuk.js?v=${V}"></script><script src="${r}merezha.js?v=${V}"></script><script src="${r}muzyka.js?v=${V}"></script><script src="${r}stilka.js?v=${V}"></script><script src="${r}app.js?v=${V}"></script>
+<script src="${r}nalasht.js?v=${V}"></script><script src="${r}peerjs.min.js"></script><script src="${r}hra.js?v=${V}"></script><script src="${r}teksty.js?v=${V}"></script><script src="${r}slova.js?v=${V}"></script><script src="${r}zvuky.js?v=${V}"></script><script src="${r}zvuk.js?v=${V}"></script><script src="${r}merezha.js?v=${V}"></script><script src="${r}muzyka.js?v=${V}"></script><script src="${r}stilka.js?v=${V}"></script><script src="${r}holovna.js?v=${V}"></script><script src="${r}app.js?v=${V}"></script>
 </body>
 </html>
 `;fs.writeFileSync(D+(en?'/en':'')+'/index.html',h);

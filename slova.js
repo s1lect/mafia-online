@@ -105,4 +105,33 @@
     lead: "Gather your friends, turn on your cameras and find out who is the mafia.", sure2: "Tap again", gotIt: "Got it", asleep2: "Nobody can see or hear you now", micOff: "Microphone off", camOff: "Camera off", vybuv: "out", bezMic: "muted", uv: "on", vym: "off", doHr: "Back to players", strR: "Hide the screen from viewers", rea: "Reaction", pravyla: "Rules",
     nav: { deal: "This is your role. Remember it and keep it secret.", sleep: "The city falls asleep. Screens go dark, and nobody sees anybody.", act: "You are awake. Tap a player, then tap again to confirm.", dawn: "Morning. Now everyone learns whether somebody is out.", talk: "Take turns talking and look for the liar. The speaker has a light frame.", vote: "The vote. Tap the player you suspect, then tap again.", verdict: "Votes are revealed one by one. The player with the most is out.", kin: "That's the whole game. Now call your friends." }
   });
+  // ---------- Головна: хід партії й ролі ----------
+  U.hid = [["Кожен отримує роль", "Її бачите тільки ви. Хтось за цим столом відтепер бреше."], ["Місто засинає", "Екрани гаснуть. Мафія прокидається й мовчки обирає, хто не побачить ранку."], ["Місто прокидається", "Одного з вас уже немає. Решта дивиться одне одному в очі й шукає, хто це зробив."], ["Місто голосує", "Найбільше голосів, і гравець вибуває. Мафія він чи ні, дізнаєтеся запізно."]];
+  E.hid = [["Everyone gets a role", "Only you can see yours. From now on, somebody at this table is lying."], ["The city falls asleep", "Screens go dark. The mafia wakes up and silently chooses who won't see the morning."], ["The city wakes up", "One of you is gone. The rest look each other in the eye and wonder who did it."], ["The city votes", "Whoever gets the most votes is out. Whether they were mafia, you learn too late."]];
+  U.roT = "Дев'ять ролей. Одна з них ваша"; E.roT = "Nine roles. One of them is yours";
+  U.bik = { m: "За мафію", c: "За місто", s: "Сам за себе" }; E.bik = { m: "With the mafia", c: "With the city", s: "Alone" }; U.roN = ["Уночі", "Удень"]; E.roN = ["At night", "By day"];
+  // бік, хто це, що робить уночі, як поводитися вдень
+  U.ro = {
+    maf: ["m", "Знає своїх і бачить, як решта помиляється.", "Прокидається разом зі своїми. Мовчки обираєте, хто не прокинеться.", "Удає мирного. Підтримує чужі підозри, але ніколи не починає першим."],
+    don: ["m", "Голова родини. Без нього мафія сліпа.", "Обирає жертву з мафією, а потім окремо шукає комісара. Якщо свої не домовилися, вирішує його голос.", "Тримається в тіні. Якщо дона вигнали, комісара вже ніхто не шукає."],
+    cop: ["c", "Єдиний, хто може дізнатися правду напевно.", "Перевіряє одного гравця й одразу бачить: мафія він чи ні.", "Має переконати місто й не видати себе. Хто скаже «я комісар», той може не дожити до ранку."],
+    doc: ["c", "Завдяки йому іноді прокидаються всі.", "Рятує одного гравця. Двічі поспіль того самого не можна, себе лише раз за гру.", "Слухає, хто говорить найвлучніше: саме по нього мафія прийде вночі."],
+    cat: ["c", "Ходить дахами й приходить без стуку.", "Прокидається першою й відволікає одного гравця. Цієї ночі він безсилий.", "Пам'ятає, до кого ходила. Якщо ніч минула без втрат, можливо, вона була в мафії."],
+    man: ["s", "Не з містом і не з мафією.", "Обирає свою жертву, і про це не знає ніхто.", "Зіштовхує всіх між собою. Перемагає, якщо лишиться останнім або вдвох."],
+    adv: ["m", "Захищає тих, кого захищати не слід.", "Прикриває одного зі своїх: комісар перевірить його й нічого не побачить.", "Сумнівається вголос і просить доказів. Це його робота."],
+    zhur: ["c", "Бачить, хто повернувся додому під ранок.", "Стежить за одним гравцем і дізнається, чи виходив він з дому.", "Вийти міг і лікар, і мафія. Питання в тому, хто зізнається."],
+    civ: ["c", "Нічого не знає, зате їх найбільше.", "Спить.", "Говорить, слухає, порівнює. Місто тримається на тих, хто помічає дрібниці."]
+  };
+  E.ro = {
+    maf: ["m", "Knows the family and watches everyone else get it wrong.", "Wakes up with the others. Together you silently choose who won't wake up.", "Plays innocent. Backs other people's suspicions but never starts them."],
+    don: ["m", "Head of the family. Without him the mafia is blind.", "Chooses a victim with the mafia, then looks for the detective alone. If the family can't agree, his vote decides.", "Stays in the shadows. Once the don is gone, nobody hunts the detective."],
+    cop: ["c", "The only one who can learn the truth for certain.", "Checks one player and sees at once: mafia or not.", "Must convince the city without giving himself away. Say “I'm the detective” and you may not live till morning."],
+    doc: ["c", "Thanks to the doctor, sometimes everybody wakes up.", "Saves one player. Never the same one twice in a row, and himself only once per game.", "Listens for whoever speaks the sharpest: that is who the mafia will visit."],
+    cat: ["c", "Walks the rooftops and never knocks.", "Wakes up first and distracts one player, who can do nothing that night.", "Remembers whom she visited. If nobody died, perhaps she was with the mafia."],
+    man: ["s", "Not with the city and not with the mafia.", "Chooses a victim of his own, and nobody knows about it.", "Turns everyone against each other. Wins by being the last one, or one of the last two."],
+    adv: ["m", "Defends those who shouldn't be defended.", "Covers one of his own: the detective checks them and sees nothing.", "Doubts out loud and asks for proof. That is his job."],
+    zhur: ["c", "Sees who comes home at dawn.", "Follows one player and learns whether they left home.", "It could have been the doctor or the mafia. The question is who will admit it."],
+    civ: ["c", "Knows nothing, but there are more of them.", "Sleeps.", "Talks, listens, compares. The city rests on those who notice small things."]
+  };
+  U.fakt = "Від 4 до 12 гравців. Нічого не завантажуєте. Ведучого немає? Гра веде сама, голосом."; E.fakt = "4 to 12 players. Nothing to download. No host? The game hosts itself, with a voice."; U.sprob = "Спробувати з ботами"; E.sprob = "Try it with bots"; U.foto = ["Чоловік у капелюсі дивиться з темряви"]; 
 })();

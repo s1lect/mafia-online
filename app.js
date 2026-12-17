@@ -32,9 +32,9 @@
   function golovna() {
     if (q.get("efir") || q.get("hliad")) { home.hidden = true; skrypt("efir", function () { window.EFIR(root, lang); }); return; }
     if (q.get("bot")) { home.hidden = true; document.title = T.probT; var sb = document.createElement("script"); sb.src = BAZA + "boty.js?v=" + (document.documentElement.dataset.v || ""); sb.onload = probna; document.body.appendChild(sb); return; }
-    [].forEach.call(home.querySelectorAll("[data-new]"), function (b) { b.onclick = function () { pered(ZV.kod(), true); }; });
+    [].forEach.call(home.querySelectorAll("[data-new]"), function (b) { b.onclick = function () { PEREKHID(function () { pered(ZV.kod(), true); }); }; });
     var hf = $(".h-join", home), hk = window.POLE($(".kodp", home), 60, function () { hf.requestSubmit(); }); hk.addEventListener("input", function () { $(".h-err", home).textContent = ""; });
-    hf.onsubmit = function (e) { e.preventDefault(); var x = hk.value.trim(), m = /[?&]r=([a-z0-9]+)/i.exec(x), c = chyst(m ? m[1] : x); if (c.length !== 6) { $(".h-err", home).textContent = T.badCode; hk.focus(); return; } pered(c, false); };
+    hf.onsubmit = function (e) { e.preventDefault(); var x = hk.value.trim(), m = /[?&]r=([a-z0-9]+)/i.exec(x), c = chyst(m ? m[1] : x); if (c.length !== 6) { $(".h-err", home).textContent = T.badCode; hk.focus(); return; } PEREKHID(function () { pered(c, false); }); };
     lichy(); if (!q.get("r")) MUZ.hrai("tema", 1); muzKn(); if (q.get("nova")) { pered(ZV.kod(), true); return; }
     var r = chyst(q.get("r")); if (r.length === 6) {
       // стіл цієї кімнати збережено тут: отже, ведучий повернувся. Якщо він уже відкритий у сусідній вкладці, ця вкладка заходить як гравець
@@ -355,7 +355,7 @@
   }
   // ---------- Роль ----------
   function karta(znov) {
-    var o = $(".dl"); if (o) o.remove(); var v = G.v, r = v.me.role, d = el("div", "dl"); d.tabIndex = -1; Zv.play("deal"); root.appendChild(d); d.setAttribute("role", "dialog"); d.setAttribute("aria-label", T.yourRole);
+    var o = $(".dl"); if (o) o.remove(); var v = G.v, r = v.me.role, d = el("div", "dl kut"); d.tabIndex = -1; Zv.play("deal"); root.appendChild(d); d.setAttribute("role", "dialog"); d.setAttribute("aria-label", T.yourRole);
     function vidkr() { d.innerHTML = "<p>" + T.yourRole + '</p><h2>' + T.roli[r][0] + '</h2><p class="op">' + T.roli[r][1] + '</p><button class="btn ch" type="button" data-ok>' + (znov ? T.close : T.gotIt) + "</button>"; $("[data-ok]", d).onclick = function () { if (znov) return d.remove(); nadislaty({ t: "seen" }); d.innerHTML = '<p class="op">' + T.waitOthers + "</p>"; }; d.focus(); }
     if (G.stream) { d.innerHTML = "<h2>" + T.strR + '</h2><button class="btn ch" type="button">' + T.strB + "</button>"; $("button", d).onclick = vidkr; } else vidkr();
   }

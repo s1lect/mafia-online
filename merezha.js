@@ -59,11 +59,13 @@
       k.on("close", function () { if (!k.mrtvyi) vtrata(); });
       tm = setTimeout(function () { if (!k.open && !k.mrtvyi) vtrata(); }, 9000);
     }
+    function online() { if (!stop && !ok) zv(); }
+    window.addEventListener("online", online);
     function vtrata() { if (stop) return; if (ok) { ok = false; h.link(false); } sproby++; h.wait && h.wait(sproby); clearTimeout(tm); tm = setTimeout(zv, Math.min(5000, 800 + sproby * 600)); }
     peer.on("error", function (e) { if (e.type === "peer-unavailable" && String(e.message).indexOf(PRE + code) >= 0) { if (c) c.mrtvyi = 1; vtrata(); } });
     me.iv = setInterval(function () { if (c && c.open) { try { c.send({ t: "ping" }); } catch (e) {} if (Date.now() - pong > 13000) { c.mrtvyi = 1; vtrata(); } } }, 4000);
     me.send = function (m) { if (c && c.open) try { c.send(m); } catch (e) {} };
-    me.close = function () { stop = true; clearInterval(me.iv); clearTimeout(tm); if (c) { c.mrtvyi = 1; setTimeout(function () { try { c.close(); } catch (e) {} }, 200); } };
+    me.close = function () { window.removeEventListener("online", online); stop = true; clearInterval(me.iv); clearTimeout(tm); if (c) { c.mrtvyi = 1; setTimeout(function () { try { c.close(); } catch (e) {} }, 200); } };
     zv();
   }
 

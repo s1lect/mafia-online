@@ -188,7 +188,7 @@
       if (host) x.seen = !!p.seen;
       return x;
     });
-    if (me) { o.me = { id: me.id, role: me.role || null, alive: me.alive !== false }; var m = mozhe(s, me); if (m) { o.act = { t: m.t, k: m.k, done: (m.t === "vyst" ? s.vyst || {} : s.picks[kliuch(s)] || {})[id] || null, soft: s.soft[id] || null }; } }
+    if (me) { o.me = { id: me.id, seen: !!me.seen, role: me.role || null, alive: me.alive !== false }; var m = mozhe(s, me); if (m) { o.act = { t: m.t, k: m.k, done: (m.t === "vyst" ? s.vyst || {} : s.picks[kliuch(s)] || {})[id] || null, soft: s.soft[id] || null }; } }
     if (me && s.res && s.res.who === id && s.phase === "n-" + s.res.t) o.res = { t: s.res.t, target: s.res.target, ok: s.res.ok };
     // приціли: мафія бачить своїх, ведучий і привиди бачать усіх; голоси на зборах відкриті
     if (s.phase === "vote" || (bach && nich0 && (mafNich || host || pryvyd))) { o.aim = Object.assign({}, s.picks[kliuch(s)] || {}); if (s.phase === "vote" && s.set.taiem && !host && !pryvyd) { Object.keys(o.aim).forEach(function (k) { if (k !== id) o.aim[k] = "1"; }); } /* видно лише, хто вже проголосував */ if (s.phase !== "vote") o.soft = Object.assign({}, s.soft); }

@@ -1,0 +1,26 @@
+{
+ "name": "Мафія онлайн",
+ "short_name": "Мафія",
+ "description": "Збирайте друзів, вмикайте камери й шукайте, хто з вас мафія.",
+ "lang": "uk",
+ "id": "/",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0c0b0a",
+ "theme_color": "#0c0b0a",
+ "icons": [
+  {
+   "src": "/img/ikona-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "/img/ikona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -3,10 +3,10 @@ window.STILKA = function (A) {
   "use strict";
   var G = A.G, el = A.el, $ = A.$, me = {}, tykho = MIASTO.tykho();
   function T() { return A.T(); } function sit() { return $(".sit"); } function p0(id) { return G.v.players.filter(function (p) { return p.id === id; })[0]; }
-  // ---------- Сітка: найбільші однакові віконця, що вміщаються ----------
+  // ---------- Сітка: найбільші однакові віконця, що вміщаються. На телефоні вони заповнюють усю висоту, і весь стіл видно без гортання ----------
   me.sitka = function (L, W, H) {
     var tel = W < 700, g = tel ? 8 : 12, k = tel ? 2 / 3 : 3 / 4, n = L.length, b = { w: 0 }, c, o = {}; for (c = 1; c <= n; c++) { var r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, (H - g * (r - 1)) / r / k, tel ? 1e4 : 620); if (w > b.w) b = { w: w, c: c, r: r }; }
-    if (tel && b.w < (W - g) / 2) b = { w: (W - g) / 2, c: 2, r: Math.ceil(n / 2) }; var h = b.w * k, y0 = Math.max(0, (H - b.r * h - g * (b.r - 1)) / 2);
+    if (tel && b.w < (W - g) / 2) b = { w: (W - g) / 2, c: 2, r: Math.ceil(n / 2) }; var h = b.w * k; if (tel) h = Math.max(b.w * .46, Math.min(b.c > 1 ? b.w : h, (H - g * (b.r - 1)) / b.r)); var y0 = Math.max(0, (H - b.r * h - g * (b.r - 1)) / 2);
     L.forEach(function (id, i) { var q = Math.floor(i / b.c), z = q === b.r - 1 ? n - q * b.c : b.c, x0 = (W - z * b.w - (z - 1) * g) / 2; o[id] = [x0 + (i % b.c) * (b.w + g), y0 + q * (h + g), b.w, h]; }); return o;
   };
   // ---------- Таємне голосування: голоси відкриваються по одному ----------

@@ -213,6 +213,14 @@ window.STUDIO = (function () {
       card.animate([{transform:"rotate("+((i-4)*5)+"deg)"},{transform:"translate("+((i%2?1:-1)*48)+"px,-12px) rotate("+(i*8)+"deg)",offset:.28},{transform:"translate("+(p.x+p.width/2-cx)+"px,"+(p.y+p.height/2-cy)+"px) rotateY(180deg) scale(.6)",opacity:0}],{duration:710,delay:i*38,fill:"both",easing:"ease-in-out"}).finished.then(()=>card.remove());
     });
   }
+  // Фінал: картки сиплються на стіл один раз
+  function doshch(n,w){
+    if(reduced.matches)return;
+    const b=document.createElement("div");b.className="doshch";b.setAttribute("aria-hidden","true");
+    for(let i=0;i<26;i++){const c=document.createElement("i"),x=(i*37+11)%100,s=.45+(i*29%50)/90;c.className=i%3?"":"ks";c.style.cssText="left:"+x+"%;scale:"+s.toFixed(2);b.append(c);
+      c.animate([{transform:"translateY(-20vh) rotate("+(i*47%360)+"deg) rotateX(0)"},{transform:"translateY(125vh) rotate("+(i*47%360+(i%2?260:-260))+"deg) rotateX("+(360+i*40)+"deg)"}],{duration:2300+(i*173%1500),delay:i*60,easing:"cubic-bezier(.3,.1,.7,1)",fill:"both"})}
+    n.prepend(b);setTimeout(()=>b.remove(),5800);
+  }
   function highlight(G,L){
     let best,level=9;
     for(const t of Object.values(G.tiles)){
@@ -301,5 +309,5 @@ window.STUDIO = (function () {
       const link=document.createElement("a");link.download="Mafia-story.png";link.href=c.toDataURL("image/png");link.click()
     };
   }
-  return {intro,skyline,fx,voicePanel,phrase,preflight,notes,role,deal,highlight,finale,awards};
+  return {intro,doshch,skyline,fx,voicePanel,phrase,preflight,notes,role,deal,highlight,finale,awards};
 })();

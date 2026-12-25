@@ -14,7 +14,7 @@
   // ---------- Донат ----------
   function donat() {
     var l = (lang === "en" && CFG.donatEn) || CFG.donat;
-    vikno('<h2>' + T.donT + "</h2><p>" + T.donP + "</p>" + (l ? '<div class="rw"><a class="btn" target="_blank" rel="noopener" href="' + esc(l) + '">' + T.donGo + "</a></div>" : "<p>" + T.donSoon + ' <a href="mailto:' + CFG.poshta + '">' + CFG.poshta + "</a></p>"));
+    vikno('<h2>' + T.donT + "</h2><p>" + T.donP + "</p>" + (l ? '<div class="rw"><a class="btn ch" target="_blank" rel="noopener" href="' + esc(l) + '">' + T.donGo + "</a></div>" : "<p>" + T.donSoon + ' <a href="mailto:' + CFG.poshta + '">' + CFG.poshta + "</a></p>"));
   }
   function vikno(h, pislia) {
     var v = el("div", "vk"), d = el("div", "", '<button class="vk-x" type="button" data-x aria-label="' + T.close + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>' + h + '<div class="rw vk-z"><button class="btn" type="button" data-x>' + T.close + "</button></div>"), p = document.activeElement; v.appendChild(d); d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); document.body.appendChild(v);

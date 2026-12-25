@@ -3,7 +3,7 @@
   "use strict";
   var CFG = window.MAFIA || {}, q = new URLSearchParams(location.search), root = document.getElementById("app"), home = document.getElementById("home");
   var lang = document.documentElement.lang === "en" ? "en" : "uk", T = TXT[lang], f = TXT.f, Zv = MIASTO.Zv, demo = q.get("demo");
-  var DON = '<img class="don" src="' + BAZA + 'img/don.webp" alt="" width="1200" height="926">';
+  var DON = '<img class="don" src="' + BAZA + 'img/don-a.webp" alt="" width="1200" height="926">';
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function el(t, c, h) { var n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
   function $(s, r) { return (r || root).querySelector(s); }

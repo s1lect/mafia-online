@@ -44,9 +44,41 @@ window.STUDIO = (function () {
   // Одне полотно на екран. У прихованій вкладці промальовування зупиняється.
   function skyline(parent,mode) {
     if (!parent || parent.querySelector(".cityscape")) return;
-    const c=document.createElement("canvas"), ctx=c.getContext("2d");
-    c.className="cityscape";c.setAttribute("aria-hidden","true");parent.prepend(c);
+    const c=document.createElement("canvas"), ctx=c.getContext("2d"), foto=mode==="night"||mode==="dawn";
+    c.setAttribute("aria-hidden","true");
+    if (foto) { // у грі ніч і ранок: ті самі кадри, що й на головній
+      const s=document.createElement("div"), n=mode==="night"?2:3;
+      s.className="cityscape scena sc-"+mode;s.setAttribute("aria-hidden","true");
+      s.innerHTML='<img alt="" src="'+BAZA+'img/foto/hid-'+n+'-v.webp"><i class="dym"></i>';
+      if(mode==="night")s.append(c);
+      parent.prepend(s);
+      if(mode==="dawn")return;
+    } else { c.className="cityscape";parent.prepend(c) }
     const rnd=i=>Math.abs(Math.sin(i*78.233+19.14)*43758.5453)%1;
+    // Місто малюємо один раз, щокадру рухається лише дощ
+    let misto=null;
+    function namaliuvaty(W,H){
+        const o=document.createElement("canvas"),ctx=o.getContext("2d");o.width=W;o.height=H;
+        const sky=ctx.createLinearGradient(0,0,0,H);
+        sky.addColorStop(0,"#0c0a0b");sky.addColorStop(.6,"#3a1319");sky.addColorStop(1,"#6d2228");
+        ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+        // три ряди будинків: далекі тонуть у тумані, ближні темніші
+        for(let l=0;l<3;l++){
+          let x=-20,i=1;
+          while(x<W){
+            const seed=200*l+i++, w=Math.round((34+44*rnd(seed))*(1+l*.35)), h=H*(.2+.3*rnd(seed+16)*(1-l*.16)-l*.045), top=H-h;
+            ctx.fillStyle=["#3a171c","#200f13","#0e0a0b"][l];ctx.fillRect(x,top,w+1,h+1);
+            if(seed%2)ctx.fillRect(x+w*.24,top-10-l*3,w*.5,12+l*3);
+            if(seed%3===0)ctx.fillRect(x+w*.48,top-44,2,40);
+            if(seed%5===0){ctx.beginPath();ctx.moveTo(x+w*.2,top);ctx.lineTo(x+w*.5,top-26);ctx.lineTo(x+w*.8,top);ctx.fill()}
+            if(l){ctx.fillStyle=l===2?"#f2b56fbb":"#e9a06766";
+              for(let a=x+8;a<x+w-7;a+=11)for(let b=top+14;b<H;b+=17)if(rnd(seed*523+Math.round(a-x)*9+Math.round(b-top))<.13)ctx.fillRect(a,b,3,5)}
+            x+=w+(rnd(seed+5)<.3?6:0)
+          }
+          if(l<2){const f=ctx.createLinearGradient(0,H*.55,0,H);f.addColorStop(0,"#6d222800");f.addColorStop(1,l?"#2a0f1355":"#6d222866");ctx.fillStyle=f;ctx.fillRect(0,H*.55,W,H*.45)}
+        }
+        return o;
+    }
     let frame,last=0,visible=true,start=performance.now();
     function paint(now) {
       if (!c.isConnected) {watch.disconnect();document.removeEventListener("visibilitychange",changed);return}
@@ -56,29 +88,11 @@ window.STUDIO = (function () {
       last=now;
       const W=Math.min(1680,Math.max(320,c.clientWidth)), H=Math.max(100,Math.round(W*c.clientHeight/Math.max(c.clientWidth,1)));
       if (c.width!==W||c.height!==H){c.width=W;c.height=H}
-      const t=reduced.matches?5:(now-start)/1000, dawn=mode==="dawn",night=mode==="night";
-      const sky=ctx.createLinearGradient(0,0,0,H);
-      sky.addColorStop(0,"#090911");sky.addColorStop(.68,dawn?"#e9965e":night?"#333249":"#7a3032");sky.addColorStop(1,"#14100f");
-      ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-      const x=W*.71,y=H*(dawn?.65-Math.min(t,4)*.07:.32),r=Math.min(W,H)*.104;
-      const halo=ctx.createRadialGradient(x,y,1,x,y,r*3.2);
-      halo.addColorStop(0,"#ffdda68f");halo.addColorStop(1,"#ed9f5c00");ctx.fillStyle=halo;ctx.fillRect(0,0,W,H);
-      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=dawn?"#ffeabe":"#ecc9a7";ctx.fill();
-      for(let l=0;l<3;l++){
-        let x=-10-((Math.min(t,6)*3*l)%50),i=1;
-        while(x<W){
-          const seed=200*l+i++, w=Math.round(31+46*rnd(seed)), h=H*(.15+.46*rnd(seed+16)-l*.065), top=H-h;
-          ctx.fillStyle=["#2b2128","#19161c","#0d0c10"][l];ctx.fillRect(x,top,w+1,h+1);
-          ctx.fillRect(x+w*.22,top-9,w*.52,10);if(seed%3===0)ctx.fillRect(x+w*.46,top-40,2,35);
-          ctx.fillStyle=l===2?"#ffd18c8c":"#ffdcaa59";
-          for(let a=x+6;a<x+w-5;a+=10)for(let b=top+9;b<H;b+=15){
-            const v=rnd(seed*523+Math.round(a-x)*9+Math.round(b-top));
-            if(v<(night?Math.max(.045,.48-t*.13):dawn?.09:.29))ctx.fillRect(a,b,3,6);
-          }
-          x+=w
-        }
-      }
-      if(!dawn){
+      const t=reduced.matches?5:(now-start)/1000;
+      ctx.clearRect(0,0,W,H);
+      if(!foto && (!misto || misto.width!==W || misto.height!==H)) misto=namaliuvaty(W,H);
+      if(misto) ctx.drawImage(misto,0,0);
+      {
         ctx.strokeStyle="#ffe9df33";ctx.lineWidth=1;ctx.beginPath();
         for(let i=0;i<W*.28;i++){
           const X=(rnd(i)*W+W-t*48%W)%W,Y=(rnd(i+13)*H+t*(370+rnd(i+86)*280))%H;
@@ -94,11 +108,10 @@ window.STUDIO = (function () {
   }
   function intro(force=false) {
     if (document.querySelector(".opening")) return;
-    if (!force && (reduced.matches || location.search || location.hash || read("intro","")==="1")) return;
-    save("intro","1");
+    if (!force) return;
     const box=document.createElement("dialog");
     box.className="opening";
-    box.innerHTML='<img alt="" src="'+BAZA+'img/don.webp"><div><p>'+tr("Молодіжний простір «Повір у себе»","Believe in Yourself youth space")+'</p><strong>'+tr("МАФІЯ","MAFIA")+'</strong></div><button>'+tr("Пропустити","Skip")+' ›</button>';
+    box.innerHTML='<i class="misiats"></i><img alt="" src="'+BAZA+'img/don-a.webp"><i class="dym"></i><div><p>'+tr("Молодіжний простір «Повір у себе»","Believe in Yourself youth space")+'</p><strong>'+tr("МАФІЯ","MAFIA")+'</strong></div><button>'+tr("Пропустити","Skip")+' ›</button>';
     document.body.append(box);box.showModal();skyline(box,"intro");
     const end=()=>{if(box.open)box.close();box.remove()};
     box.querySelector("button").onclick=end;box.oncancel=end;

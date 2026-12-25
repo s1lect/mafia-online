@@ -13,12 +13,42 @@
     const n = document.getElementById(a.getAttribute("href").slice(1)); if (!n) return; e.preventDefault();
     n.scrollIntoView({ behavior: tykho ? "auto" : "smooth", block: "start" }); n.tabIndex = -1; n.focus({ preventScroll: true });
   });
-  const art = $$(".r-o"), rn = $(".r-n");
-  rn.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) art[b.dataset.r].scrollIntoView({ behavior: tykho ? "auto" : "smooth", block: innerWidth < 761 ? "end" : "center" }); });
-  addEventListener("rolia", e => [...rn.children].forEach((b, i) => {
-    const on = i === e.detail; if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-    if (on && rn.scrollWidth > rn.clientWidth) rn.scrollTo({ left: b.offsetLeft - (rn.clientWidth - b.offsetWidth) / 2, behavior: tykho ? "auto" : "smooth" });
-  }));
+  // ---------- Шеренга ролей: на комп'ютері розсувається вибрана, на телефоні картки гортають пальцем ----------
+  const SH = $$(".sh-k"), shyr = matchMedia("(min-width: 761px)");
+  function rolia(i, focus) {
+    SH.forEach((k, j) => { const on = i === j, b = k.querySelector("button"); k.classList.toggle("on", on); if (on && shyr.matches) k.querySelector("img").sizes = "660px"; b.setAttribute("aria-expanded", String(on || !shyr.matches)); });
+    if (focus) SH[i].querySelector("button").focus({ preventScroll: true });
+  }
+  SH.forEach((k, i) => {
+    let t = 0;
+    k.addEventListener("click", () => rolia(i));
+    k.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && shyr.matches) t = setTimeout(() => rolia(i), 130); });
+    k.addEventListener("pointerleave", () => clearTimeout(t));
+    k.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && shyr.matches) { e.preventDefault(); rolia((i + d + SH.length) % SH.length, true); } });
+  });
+  shyr.addEventListener("change", () => rolia(0)); rolia(0);
+
+  // ---------- Стіл: ніч, ранок, день і голосування йдуть по колу, доки читач не вибере сам ----------
+  const ek = $(".ek"), P = $$(".ek-p"), fb = $$(".fk-k button"), fs = $(".fk-s"); let faza = 0, sam = true, vydno = false, tf = 0, th = [];
+  function pokazhy(i) {
+    faza = i; th.forEach(clearTimeout); th = []; ek.dataset.f = i; fb.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j))); fs.textContent = N.st[i][1];
+    P.forEach((p, j) => { const zn = j === 3 && i > 0; p.classList.toggle("vy", zn); p.classList.toggle("ho", i === 2 && j === 0); p.querySelector("b").textContent = ""; p.querySelector("small").textContent = zn ? N.stR[0] : ""; });
+    if (i === 3) { const kin = () => { P[1].classList.add("vy"); P[1].querySelector("small").textContent = N.stR[1]; };
+      const V = [1, 5, 1, 0, 1, 1]; if (tykho) { P[1].querySelector("b").textContent = 4; kin(); } else { const C = {}; V.forEach((g, k) => th.push(setTimeout(() => { C[g] = (C[g] || 0) + 1; const b = P[g].querySelector("b"); b.textContent = C[g]; b.animate([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 320, easing: GL }); }, 450 + k * 430))); th.push(setTimeout(kin, 3500)); } }
+  }
+  function kolo() { clearTimeout(tf); if (sam && vydno && !tykho) tf = setTimeout(() => { pokazhy((faza + 1) % 4); kolo(); }, faza === 3 ? 6400 : 4200); }
+  fb.forEach((b, i) => { b.onclick = () => { sam = false; clearTimeout(tf); pokazhy(i); }; });
+  if (window.IntersectionObserver) new IntersectionObserver(L => { vydno = L[L.length - 1].isIntersecting; kolo(); }, { threshold: .4 }).observe(ek);
+
+  // ---------- Останній кадр: ліхтарик шукає мафію в темряві ----------
+  const kn = $(".kn2");
+  if (!tykho) {
+    let x = .5, y = .45, cx = .5, cy = .45, ruka = 0, id = 0, bach = false;
+    const kr = t => { id = 0; if (!bach || document.hidden) return; if (t - ruka > 2600) { x = .5 + Math.sin(t / 2300) * .4; y = .42 + Math.sin(t / 1500) * .1; } cx += (x - cx) * .07; cy += (y - cy) * .07; kn.style.setProperty("--x", (cx * 100).toFixed(2) + "%"); kn.style.setProperty("--y", (cy * 100).toFixed(2) + "%"); id = requestAnimationFrame(kr); };
+    kn.addEventListener("pointermove", e => { const b = kn.getBoundingClientRect(); x = (e.clientX - b.left) / b.width; y = (e.clientY - b.top) / b.height; ruka = performance.now(); }, { passive: true });
+    if (window.IntersectionObserver) new IntersectionObserver(L => { bach = L[L.length - 1].isIntersecting; if (bach && !id) id = requestAnimationFrame(kr); }).observe(kn);
+    document.addEventListener("visibilitychange", () => { if (bach && !document.hidden && !id) id = requestAnimationFrame(kr); });
+  }
 
   // ---------- Верхня панель: на телефоні з'являється, коли гортають угору ----------
   const bar = $(".bar"); let y0 = scrollY, pot = 0;
@@ -80,7 +110,7 @@
     sn.textContent = n; ss.textContent = n < 5 ? N.skG4 : N.skG; sr.textContent = N.skR.replace("{m}", m).replace("{c}", n - m); pv.setAttribute("aria-valuetext", n + " " + ss.textContent);
     if (!tykho) sn.animate([{ transform: "translateY(" + (n > n0 ? .35 : -.35) + "em)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: GL });
     n0 = n; Object.keys(E).forEach(k => { if (L.indexOf(k) < 0) E[k].remove(); });
-    let nov = 0; L.forEach(k => { let x = E[k]; const r = k.split("-")[0]; if (!x) { x = document.createElement("li"); x.dataset.k = k; x.className = "b-" + T.ro[r][0]; x.innerHTML = '<img src="' + foto(r) + '" alt=""><span>' + T.roli[r][0] + "</span>"; } sg.append(x); });
+    let nov = 0; L.forEach(k => { let x = E[k]; const r = k.split("-")[0]; if (!x) { x = document.createElement("li"); x.dataset.k = k; x.className = "b-" + T.ro[r][0]; x.innerHTML = '<img src="' + BAZA + "img/foto/rol-" + r + '-s.webp" alt=""><span>' + T.roli[r][0] + "</span>"; } sg.append(x); });
     if (tykho) return; [...sg.children].forEach(x => { const d = D[x.dataset.k]; if (!d) { x.animate([{ transform: "translate(-3rem,4rem) rotate(-14deg) scale(.7)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, delay: nov++ * 50, easing: GL, fill: "backwards" }); return; } const dx = d[0] - x.offsetLeft, dy = d[1] - x.offsetTop; if (dx || dy) x.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 460, easing: GL }); });
   }
   pv.oninput = sklad; sklad();

@@ -26,6 +26,8 @@
 
 Фото для головної: `img/foto/hid-1…4.webp` і `img/foto/rol-<роль>.webp`. Поклали файл, зібрали сайт, і фото саме стає у своє місце.
 
+Ефекти: `img/dym.webp` (дим), `img/zerno.webp` (плівкове зерно), `img/don-a.webp` (герой без тла). Файли `hid-*-v.webp` і `rol-*-s.webp`: великі та малі версії тих самих фото.
+
 Музика: `muz/`, написана для цієї гри. Інструменти: MuseScore General (MIT), FluidR3 GM (MIT).
 
 Шрифти: Noto Serif Display, Onest (ліцензія SIL OFL). З'єднання: PeerJS (MIT).

@@ -42,7 +42,7 @@ window.EFIR = function (root, lang) {
   // ---------- Ефір ----------
   var ST = null;
   function ef() {
-    if (!v) return; var w = $(".ef"); if (!w) { root.innerHTML = '<main class="ef"><div class="ef-n"><img class="don" src="' + BAZA + 'img/don.webp" alt=""><h2></h2></div><section class="sit"></section><aside><h1></h1><p class="ef-p"></p><span class="tm"></span><div class="ef-z"><p></p><b></b><i></i></div><div class="ef-c"></div></aside></main>'; w = $(".ef"); P = G.tiles = {}; if (!ST) ST = window.STILKA({ G: G, el: el, $: $, T: function () { return T; }, plytky: function () { ef(); }, send: function () {} }); addEventListener("resize", misce); }
+    if (!v) return; var w = $(".ef"); if (!w) { root.innerHTML = '<main class="ef"><div class="ef-n"><img class="don" src="' + BAZA + 'img/don-a.webp" alt=""><h2></h2></div><section class="sit"></section><aside><h1></h1><p class="ef-p"></p><span class="tm"></span><div class="ef-z"><p></p><b></b><i></i></div><div class="ef-c"></div></aside></main>'; w = $(".ef"); P = G.tiles = {}; if (!ST) ST = window.STILKA({ G: G, el: el, $: $, T: function () { return T; }, plytky: function () { ef(); }, send: function () {} }); addEventListener("resize", misce); }
     kolir(v.kolir); mesh.sync((v.host ? [v.host.peer] : []).concat(v.players.filter(function (p) { return p.on; }).map(function (p) { return p.peer; })));
     var tai = v.phase === "verdict" && v.ev && v.ev.v && v.set.taiem && G.vk !== v.step && !tykho && G.st != null;
     var nich = /^(night|sleep|n-)/.test(v.phase), je2 = {}, sit = $(".sit"); var curtain = v.scene==="intro" || v.scene==="break";
